@@ -3,6 +3,7 @@
 # اطلاعات خصوصی و دیتابیس؛ محل اصلی‌شان ~/.config/ax3-panel است
 config.json*
 auth.json*
+known_hosts*
 seed.local.json
 *.db
 *.sqlite*

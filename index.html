@@ -48,15 +48,15 @@ button:hover{background:#ffffff2b}button:active{transform:translateY(1px)}button
 .pills{display:flex;flex-wrap:wrap;gap:8px}.pills button{border-radius:99px;padding:3px 14px;font-weight:500;font-size:.88rem}.pills [aria-pressed=true]{background:var(--act);border-color:#7d82ee}
 .tools{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}.tools input{width:230px;margin:0}
 .devs{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px;align-items:start}.devs .card{margin:0}.devs .full{grid-column:1/-1}
-.top{display:flex;gap:11px;align-items:center;margin-bottom:10px}.top>div{flex:1;min-width:0}.top b{display:block;line-height:1.5;overflow-wrap:anywhere}.tag{font-size:.8rem;font-weight:600;text-align:center;color:var(--t)}
+.top{display:flex;gap:11px;align-items:center;margin-bottom:10px}.top>div{flex:1;min-width:0}.top b{display:block;line-height:1.5;overflow-wrap:anywhere}.nm{height:32px;margin:0;padding:2px 9px;font-weight:700}.tag{font-size:.8rem;font-weight:600;text-align:center;color:var(--t)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 12px;font-size:.86rem}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:right}
 .dash{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px 18px;align-items:start}.dash .card{margin:0}.dash>div{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 .weak{padding:10px 18px}.weak a{color:var(--link)}
 .login{border:1px solid var(--line);border-radius:20px;background:#161a45;color:var(--ink);padding:30px 32px;width:min(350px,calc(100vw - 28px))}.login::backdrop{background:linear-gradient(255deg,#2a0f3f,#0a0d2c 50%,#07427a)}.login form{display:grid;gap:14px;text-align:center}.login label{text-align:start}.login img{width:68px;margin:auto;filter:drop-shadow(0 0 18px #7c6cff99)}.login h1{font-size:1.25rem}
 .map{display:block;width:100%;height:auto;direction:rtl;overflow:visible}.map text{font:600 13.5px Vazirmatn;fill:var(--ink);text-anchor:middle}.map .sub{font-weight:400;font-size:11.5px;fill:var(--mute)}.map .wire{stroke:#7fa8e8;stroke-opacity:.45;stroke-width:1.2}.map .halo{fill:#1a86c41f;stroke:#3fa9e64d}.map a:hover .ringed{stroke-width:3}.map a:focus-visible{outline:none}.map a:focus-visible .ringed{stroke:#fff;stroke-width:3}
 .busy .halo{transform-origin:380px 190px;animation:pulse 1.4s ease-out infinite}@keyframes pulse{from{transform:scale(.75);opacity:1}to{transform:scale(1.35);opacity:0}}
-.table{overflow-x:auto;margin:0 -18px -16px}table{border-collapse:collapse;width:100%;min-width:560px;font-size:.88rem}th{color:var(--mute);font-weight:500;text-align:right;padding:6px 18px;background:#ffffff0a}td{padding:6px 18px;border-top:1px solid var(--line)}td a{display:flex;gap:10px;align-items:center;color:inherit;font-weight:600;text-decoration:none}td a:hover{text-decoration:underline}tbody tr:hover{background:var(--card)}td.ltr{text-align:right}
-.trio{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.trio div+div{border-inline-start:1px solid var(--line)}.trio b{display:block;font-size:1.45rem;line-height:1.5}.trio span{font-size:.8rem;color:var(--mute)}
+.table{overflow-x:auto;margin:0 -18px -16px}table{border-collapse:collapse;width:100%;min-width:560px;font-size:.88rem}th{color:var(--mute);font-weight:500;text-align:right;padding:6px 12px;background:#ffffff0a}td{padding:6px 12px;white-space:nowrap;border-top:1px solid var(--line)}td a{display:flex;gap:10px;align-items:center;color:inherit;font-weight:600;text-decoration:none}td a:hover{text-decoration:underline}tbody tr:hover{background:var(--card)}td.ltr{text-align:right}
+td:first-child,th:first-child{padding-inline-start:18px}.dash .grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.trio{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.trio div+div{border-inline-start:1px solid var(--line)}.trio b{display:block;font-size:1.45rem;line-height:1.5}.trio span{font-size:.8rem;color:var(--mute)}
 .gauge{display:block;width:100%;max-width:240px;margin:2px auto 0}.gauge text{font:800 36px Vazirmatn;fill:#fff;text-anchor:middle}
 .stat{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:.9rem}h2+.stat{border:0}.stat b{font-weight:600;unicode-bidi:isolate}
 .todo{list-style:none;padding:0;margin:0;font-size:.9rem}.todo li{padding:6px 0;border-top:1px solid var(--line)}.todo li:first-child{border:0}.todo a,.todo span{unicode-bidi:isolate}.todo a{color:var(--link);font-weight:600}
@@ -137,7 +137,7 @@ function remove(sec,o){
   touch();draw()}
 function section(sec){
   const out=[el('h1',{},sec.title),el('p',{className:'mute'},sec.help)];
-  if(sec.kind==='one')return[...out,el('div',{className:'card'},form(sec,S[sec.id]))];
+  if(sec.kind==='one')return[...out,el('div',{className:'card'},form(sec,S[sec.id])),...(sec.id==='router'?[sshCard()]:[])];
   for(const o of S[sec.id])out.push(el('details',{className:'card',open:open.has(sec.id+o.id),ontoggle(){this.open?open.add(sec.id+o.id):open.delete(sec.id+o.id)}},
     el('summary',{},...(sec.id==='networks'?[tile('policy',tint(o.id),1)]:[]),o.name||'بدون نام',...(sec.id==='networks'&&!o._missing?.length?[el('span',{className:'mute'},gist(o))]:[status(o)])),form(sec,o),...(sec.id==='networks'?[el('div',{className:'part'},tester('این پالیسی با یک سایت چه می‌کند؟','youtube.com',()=>({policy:o.id})))]:[]),el('button',{type:'button',className:'del',onclick:()=>remove(sec,o)},'حذف '+sec.item)));
   out.push(el('button',{type:'button',onclick(){const id='n'+Date.now().toString(36)+seq++;const o={id,name:''};for(const f of sec.fields)if(f.k==='mode')o.mode='open';else if(f.type==='bool')o[f.k]=['enabled','internet'].includes(f.k);S[sec.id].push(o);open.add(sec.id+id);touch();draw()}},'افزودن '+sec.item));
@@ -156,12 +156,12 @@ const guest=()=>S.networks.find(x=>x.id===S.wifi[0]?.network);
 // وضعیت فقط از آخرین جست‌وجو می‌آید؛ پیش از آن چیزی ادعا نمی‌شود
 const live=m=>!found?['بررسی نشده','']:found.some(f=>f.mac===m)?['وصل','on']:['دیده نشد',''];
 const all=()=>[...S.devices.map(d=>({d,name:d.name||'بدون نام',mac:mac(d),ip:d.ip||'خودکار',kind:d.kind,policy:d.network,color:tint(d.network)})),
-  ...unknown().map(f=>({name:'دستگاه '+f.mac.slice(-5),mac:f.mac,ip:f.ip,kind:'other',color:'var(--c1)'}))];
+  ...unknown().map(f=>({name:f.name||'دستگاه '+f.mac.slice(-5),mac:f.mac,ip:f.ip,kind:'other',color:'var(--c1)'}))];
 const policyName=x=>x.d?(S.networks.find(p=>p.id===x.policy)?.name||'بدون پالیسی'):'ناشناس';
 function scanner(){
   const note=el('span',{role:'status',className:'mute',style:'margin-inline-end:12px'},found&&!unknown().length?'دستگاه ناشناسی پیدا نشد':'');
   const btn=el('button',{type:'button',async onclick(){btn.disabled=true;note.className='mute';note.textContent='در حال جست‌وجو';document.querySelector('.map')?.classList.add('busy');
-    try{found=await api('/api/scan',{});draw()}catch(x){note.className='bad';note.textContent=x.message;btn.disabled=false;document.querySelector('.map')?.classList.remove('busy')}}},found?'جست‌وجوی دوباره':'پیدا کردن دستگاه‌ها');
+    try{const r=await api('/api/scan',{}),names=new Map((found||[]).map(f=>[f.mac,f.name]));found=r.map(f=>({...f,name:names.get(f.mac)}));draw()}catch(x){note.className='bad';note.textContent=x.message;btn.disabled=false;document.querySelector('.map')?.classList.remove('busy')}}},found?'جست‌وجوی دوباره':'پیدا کردن دستگاه‌ها');
   return el('div',{},note,btn)}
 function map(){
   const cx=380,cy=190,items=all(),show=items.slice(0,10),m=svg('svg',{class:'map',viewBox:'0 0 760 412',role:'group','aria-label':'نقشهٔ دستگاه‌ها'});
@@ -184,14 +184,14 @@ function home(){
   const items=SC.flatMap(sec=>list(sec).map(o=>[sec,o])),left=items.filter(([,o])=>!o._missing||o._missing.length),devs=all();
   const todo=left.map(([sec,o])=>el('li',{},el('a',{href:'#'+sec.id,onclick(){open.add(sec.id+o.id)}},sec.title+(o.name?'، '+o.name:'')),' ',el('span',{className:'mute'},o._missing?o._missing.join('، '):'ذخیره نشده')));
   const dev=el('select',{},...S.devices.map(d=>el('option',{value:d.id},d.name)),el('option',{value:''},'دستگاه ناشناس'));dev.value=S.devices.some(d=>d.id==='lgtv')?'lgtv':'';
-  const rr=el('div',{role:'status'}),trio=(v,t,c)=>el('div',{},el('b',{className:c},v),el('span',{},t));
+  const trio=(v,t,c)=>el('div',{},el('b',{className:c},v),el('span',{},t));
   return[el('div',{className:'dash'},
     el('div',{},
       el('div',{className:'head',style:'margin:0'},el('div',{},el('h1',{},'شبکهٔ خانه'),el('p',{className:'mute'},'اطلاعات اینجا ذخیره می‌شود و هنوز چیزی روی روتر اعمال نمی‌شود.')),scanner()),
       map(),
       el('div',{className:'card'},el('div',{className:'head'},el('h2',{},'دستگاه‌ها'),el('a',{href:'#devices',style:'color:var(--link)'},'مدیریت دستگاه‌ها')),
-        el('div',{className:'table'},el('table',{},el('thead',{},el('tr',{},...['دستگاه','پالیسی','IP','MAC','وضعیت'].map(t=>el('th',{},t)))),el('tbody',{},...devs.slice(0,8).map(x=>el('tr',{},
-          el('td',{},el('a',{href:'#devices',onclick(){filter='all';query='';if(x.d)open.add('devices'+x.d.id)}},tile(x.kind,x.color,1),x.name)),el('td',{style:'color:'+x.color},policyName(x)),el('td',{className:'ltr'},x.ip),el('td',{className:'ltr'},x.mac||'—'),el('td',{},el('span',{className:'live '+live(x.mac)[1]},live(x.mac)[0])))))))),
+        el('div',{className:'table'},el('table',{},el('thead',{},el('tr',{},...['دستگاه','پالیسی','IP','MAC','مصرف','وضعیت'].map(t=>el('th',{},t)))),el('tbody',{},...devs.slice(0,8).map(x=>el('tr',{},
+          el('td',{},el('a',{href:'#devices',onclick(){filter='all';query='';if(x.d)open.add('devices'+x.d.id)}},tile(x.kind,x.color,1),x.name)),el('td',{style:'color:'+x.color},policyName(x)),el('td',{className:'ltr'},x.ip),el('td',{className:'ltr'},x.mac||'—'),el('td',{},used(x.mac)?size(used(x.mac).down+used(x.mac).up):'—'),el('td',{},el('span',{className:'live '+live(x.mac)[1]},live(x.mac)[0])))))))),
       el('div',{className:'card'},tester('این سایت برای این دستگاه باز است؟ از کجا می‌رود؟','youtube.com',()=>({device:dev.value}),dev))),
     el('div',{},
       el('div',{className:'card'},el('h2',{},'آمادگی برای کانفیگ'),gauge(items.length-left.length,items.length),el('div',{className:'mute',style:'text-align:center'},`${n(items.length-left.length)} از ${n(items.length)} مورد کامل`)),
@@ -199,17 +199,31 @@ function home(){
       el('div',{className:'card'},el('h2',{},'مسیرهای اینترنت'),...S.wans.map(w=>el('div',{className:'stat'},el('b',{},w.name),el('span',{className:'mute'},w.role==='main'?'اصلی':w.role==='backup'?'پشتیبان':'بدون نقش'))),
         ...S.vpns.map(v=>el('div',{className:'stat'},el('b',{},v.name),el('span',{className:v._missing?.length===0?'ok':'warn'},v._missing?.length===0?`${n((v.domains||[]).length+(v.ips||[]).length)} سایت و IP`:'ناقص')))),
       el('div',{className:'card'},el('h2',{},todo.length?`${n(todo.length)} مورد مانده`:'همهٔ اطلاعات لازم کامل است'),el('ul',{className:'todo'},...todo)),
-      el('div',{className:'card'},el('h2',{},'دسترسی به روتر'),el('p',{className:'mute',style:'margin-bottom:10px'},'فقط می‌بیند SSH روتر جواب می‌دهد یا نه؛ وارد آن نمی‌شود.'),
-        el('button',{type:'button',async onclick(){this.disabled=true;rr.className='mute';rr.textContent='در حال بررسی';try{const r=await api('/api/reach',{});rr.className=r.mikrotik?'ok':'warn';rr.textContent=r.mikrotik?'میکروتیک جواب داد':'پورت باز است، ولی دستگاه میکروتیک به نظر نمی‌رسد'}catch(x){rr.className='bad';rr.textContent=x.message}this.disabled=false}},'بررسی اتصال'),rr)))]}
+      sshCard()))]}
+let router=null;
+const size=b=>{let i=0;while(b>=1024&&i<4){b/=1024;i++}return b.toLocaleString('fa',{maximumFractionDigits:b<10&&i?1:0})+' '+['بایت','کیلوبایت','مگابایت','گیگابایت','ترابایت'][i]};
+const used=m=>router?.usage[m];
+function sshCard(){
+  const out=el('div',{role:'status',style:'margin-top:10px'}),btn=el('button',{type:'button',className:'pri'},router?'اتصال دوباره':'اتصال به روتر');
+  const rows=r=>[['نام',r.name],['مدل',r.board],['نسخهٔ RouterOS',r.version],['روشن از',r.uptime],['مصرف CPU',r.cpu&&r.cpu+'٪'],['دستگاه‌های شبکه',n(r.devices.length)]].filter(x=>x[1]).map(([a,b])=>el('div',{className:'stat'},el('span',{className:'mute'},a),el('b',{},b)));
+  if(router)out.append(...rows(router));
+  const go=async trust=>{btn.disabled=true;out.className='mute';out.textContent='در حال اتصال';
+    try{const r=await api('/api/router',{trust});out.className='';out.replaceChildren();
+      if(r.ask)out.append(el('p',{className:r.changed?'bad':'warn',style:'margin-bottom:6px'},r.changed?'کلید این روتر با دفعهٔ قبل فرق دارد. اگر خودتان آن را ریست یا عوض نکرده‌اید، تأیید نکنید.':'اولین اتصال است. اگر این همان روتر شماست، اثر انگشتش را تأیید کنید.'),el('p',{className:'ltr',style:'overflow-wrap:anywhere;font-size:.82rem'},r.ask),el('button',{type:'button',onclick:()=>go(r.ask)},'تأیید و اتصال'));
+      else{router=r;const seen=new Map((found||[]).map(f=>[f.mac,f]));for(const d of r.devices)seen.set(d.mac,d);found=[...seen.values()];draw()}
+    }catch(x){out.className='bad';out.textContent=x.message}btn.disabled=false};
+  btn.onclick=()=>{if(dirty){out.className='warn';out.textContent='اول تغییرات را ذخیره کنید'}else go('')};
+  return el('div',{className:'card'},el('h2',{},'اتصال SSH به روتر'),el('p',{className:'mute',style:'margin-bottom:10px'},'وارد روتر می‌شود و فقط وضعیت، دستگاه‌ها و حجم مصرفشان را می‌خواند؛ چیزی را تغییر نمی‌دهد.'),btn,out)}
 function devicesPage(sec){
   const policy=sec.fields.find(f=>f.k==='network'),box=el('div',{className:'devs'}),pills=el('div',{className:'pills'});
   const add=(d)=>{S.devices.push(d);touch();draw()},newId=()=>'n'+Date.now().toString(36)+seq++;
   const card=x=>{
     const o=x.d,key=o&&'devices'+o.id,isOpen=o&&open.has(key),p=o?S.networks.find(q=>q.id===o.network):guest(),[text,on]=live(x.mac);
-    const top=el('div',{className:'top'},tile(x.kind,x.color),el('div',{},el('b',{},x.name),el('span',{className:'live '+on},text)),el('span',{className:'tag',style:'--t:'+x.color},policyName(x)));
+    const top=el('div',{className:'top'},tile(x.kind,x.color),el('div',{},el('input',{className:'nm',value:o?o.name||'':x.name,placeholder:'نام دستگاه','aria-label':'نام دستگاه '+(x.mac||x.name),maxLength:60,oninput(){if(o){o.name=this.value;touch()}},onchange(){const v=this.value.trim();if(!o&&v)add({id:newId(),name:v,mac:x.mac,kind:'other',network:guest()?.id||'',notify:false})}}),el('span',{className:'live '+on},text)),el('span',{className:'tag',style:'--t:'+x.color},policyName(x)));
     const toggle=o&&el('button',{type:'button','aria-expanded':isOpen,onclick(){isOpen?open.delete(key):open.add(key);draw()}},isOpen?'بستن':'ویرایش');
     if(isOpen)return el('div',{className:'card full'},top,form(sec,o),el('div',{style:'display:flex;gap:18px;margin-top:14px;align-items:center'},toggle,el('button',{type:'button',className:'link',onclick:()=>remove(sec,o)},'حذف دستگاه')));
-    const info=el('dl',{},...[['IP',x.ip],['MAC',x.mac||'وارد نشده'],['نوع MAC',!x.mac?'—':varies(x.mac)?'متغیر (خصوصی)':'ثابت'],['رفتار',p?gist(p):'پالیسی انتخاب نشده']].flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)]));
+    const u=used(x.mac),use=!router?'بعد از اتصال به روتر':!u?'روتر آماری ندارد':`دانلود ${size(u.down)}، آپلود ${size(u.up)}${u.src==='wifi'?' (از آخرین اتصال وای‌فای)':''}`;
+    const info=el('dl',{},...[['IP',x.ip],['MAC',x.mac||'وارد نشده'],['نوع MAC',!x.mac?'—':varies(x.mac)?'متغیر (خصوصی)':'ثابت'],['مصرف',use],['رفتار',p?gist(p):'پالیسی انتخاب نشده']].flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)]));
     const kids=[top,info];
     if(x.mac&&varies(x.mac))kids.push(el('p',{className:'warn',style:'font-size:.84rem;margin-bottom:10px'},'«آدرس Wi-Fi خصوصی» را روی این دستگاه خاموش کنید تا همیشه شناخته شود.'));
     if(o)kids.push(field(policy,o),el('div',{style:'margin-top:10px'},toggle));
@@ -224,7 +238,7 @@ function devicesPage(sec){
   paint();
   return[el('div',{className:'head'},el('div',{},el('h1',{},sec.title),el('p',{className:'mute'},sec.help)),scanner()),
     el('div',{className:'tools'},pills,el('input',{type:'search',placeholder:'جست‌وجوی نام، IP یا MAC','aria-label':'جست‌وجوی دستگاه',value:query,oninput(){query=this.value;paint()}})),box,
-    el('button',{type:'button',style:'margin-top:14px',onclick(){const id=newId();open.add('devices'+id);filter='all';query='';add({id,name:'',network:guest()?.id||'',notify:false})}},'افزودن دستگاه با MAC')]}
+    el('button',{type:'button',style:'margin-top:14px',onclick(){const id=newId();open.add('devices'+id);filter='all';query='';add({id,name:'',network:guest()?.id||'',notify:false})}},'افزودن دستگاه با MAC'),el('div',{style:'margin-top:16px'},sshCard())]}
 const ICONS={account:'M15 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12M10.500 13.500L3 21M6 18l2 2','':'M3 11l9-8 9 8v10h-6v-6H9v6H3z',router:'M4 14h16v6H4zM8 17h.01M12 10v4M8 7a6 6 0 0 1 8 0',wans:KIND.other,failover:'M4 9h13l-4-4M20 15H7l4 4',networks:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',lists:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',wifi:'M3 9a13 13 0 0 1 18 0M6.5 13a8 8 0 0 1 11 0M12 18h.01',vpns:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',routing:'M5 19V9a4 4 0 0 1 4-4h10M15 1l4 4-4 4',wireguard:'M4 11l8-7 8 7v9H4zM12 20v-6',wgpeers:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 4-6 8-6s8 2 8 6',dns:KIND.server,devices:'M3 5h13v10H3zM8 19h4M18 9h4v11h-4z',forwards:'M13 4h7v16h-7M3 12h12M11 8l4 4-4 4',telegram:'M21 4L3 11l6 2 2 7 4-5 4 3z',notes:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3'};
 const GROUPS=[['افراد و دستگاه‌ها',['devices','networks','lists']],['مسیرها',['routing','vpns','dns']],['شبکهٔ خانه',['router','wans','failover','wifi','forwards']],['از راه دور',['wireguard','wgpeers','telegram']]];
 function draw(){

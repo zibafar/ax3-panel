@@ -1,16 +1,18 @@
 //! پنل محلی اطلاعات روتر، در پنجرهٔ خودش. با --server فقط سرور اجرا می‌شود. فقط کانفیگ را ذخیره می‌کند؛ چیزی روی شبکه اعمال نمی‌شود.
 mod auth;
 mod config;
+mod desktop;
+mod router;
 
 use auth::Auth;
 
 use serde_json::{json, Value};
 use std::fs::{self, OpenOptions};
 use std::io::{self, Read, Write};
-use std::net::{Ipv4Addr, TcpStream, ToSocketAddrs, UdpSocket};
+use std::net::{Ipv4Addr, UdpSocket};
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::Command;
 use std::time::{Duration, Instant};
 use tiny_http::{Header, Method, Request, Response, Server};
 
@@ -41,27 +43,19 @@ fn store(path: &Path, cfg: &Value) -> io::Result<()> {
 
 /// نوشتن اتمی با مجوز فقط همین کاربر.
 fn write_private(path: &Path, cfg: &Value) -> io::Result<()> {
+    write_file(path, &serde_json::to_vec_pretty(cfg)?)
+}
+
+fn write_file(path: &Path, data: &[u8]) -> io::Result<()> {
     if let Some(dir) = path.parent() {
         fs::DirBuilder::new().recursive(true).mode(0o700).create(dir)?;
     }
-    let tmp = path.with_extension("json.tmp");
+    let tmp = path.with_extension("tmp");
     let _ = fs::remove_file(&tmp);
     let mut f = OpenOptions::new().write(true).create_new(true).mode(0o600).open(&tmp)?;
-    f.write_all(&serde_json::to_vec_pretty(cfg)?)?;
+    f.write_all(data)?;
     f.sync_all()?;
     fs::rename(tmp, path)
-}
-
-/// فقط بازبودن پورت SSH و معرفی سرور را می‌خواند؛ وارد روتر نمی‌شود.
-fn reach(cfg: &Value) -> Result<Value, String> {
-    let host = cfg["router"]["host"].as_str().ok_or("اول آدرس روتر را ذخیره کنید")?;
-    let port = cfg["router"]["port"].as_u64().unwrap_or(22) as u16;
-    let addr = (host, port).to_socket_addrs().ok().and_then(|mut a| a.next()).ok_or("آدرس روتر پیدا نشد")?;
-    let mut c = TcpStream::connect_timeout(&addr, Duration::from_secs(3)).map_err(|_| "روتر روی این آدرس و پورت جواب نداد")?;
-    let _ = c.set_read_timeout(Some(Duration::from_secs(3)));
-    let mut buf = [0u8; 64];
-    let n = c.read(&mut buf).unwrap_or(0);
-    Ok(json!({"mikrotik": String::from_utf8_lossy(&buf[..n]).contains("ROSSSH")}))
 }
 
 /// دستگاه‌های شبکهٔ فعلی این کامپیوتر: یک بستهٔ خالی به هر آدرس، بعد خواندن جدول ARP خود سیستم.
@@ -139,7 +133,11 @@ fn api(req: &mut Request, path: &Path, auth: &mut Auth) -> Result<Reply, String>
             }
             "/api/config" => save(req, path),
             "/api/scan" => Ok((200, scan()?)),
-            "/api/reach" => Ok((200, reach(&load(path)?)?)),
+            "/api/router" => {
+                let q = body(req)?;
+                let known = path.with_file_name("known_hosts");
+                Ok((200, router::connect(&load(path)?, &known, q["trust"].as_str().unwrap_or(""))?))
+            }
             // کانفیگ ذخیره‌نشدهٔ صفحه را می‌سنجد تا نتیجه پیش از ذخیره دیده شود
             "/api/test" => {
                 let q = body(req)?;
@@ -182,49 +180,48 @@ fn handle(mut req: Request, path: &Path, hosts: &[String; 2], auth: &mut Auth) {
     let _ = req.respond(res);
 }
 
-/// پنجرهٔ مستقل با پروفایل جدا؛ پردازه تا بسته‌شدن پنجره زنده می‌ماند.
-fn window(addr: &str) -> Option<Child> {
-    let profile = PathBuf::from(std::env::var_os("HOME")?).join(".local/share/ax3-panel/window");
-    ["google-chrome", "chromium", "chromium-browser", "microsoft-edge", "brave-browser"].iter().find_map(|b| {
-        Command::new(b)
-            .arg(format!("--app=http://{addr}/"))
-            .arg(format!("--user-data-dir={}", profile.display()))
-            .args(["--class=chrome-127.0.0.1__-Default", "--window-size=1240,860", "--no-first-run", "--no-default-browser-check",
-                "--disable-sync", "--disable-extensions", "--disable-save-password-bubble"])
-            .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
-            .spawn().ok()
-    })
-}
-
-/// آیا روی این پورت همین نسخهٔ پنل جواب می‌دهد، نه برنامه‌ای دیگر؟
-fn is_panel(addr: &str) -> bool {
-    let ask = || -> io::Result<String> {
-        let mut c = TcpStream::connect(addr)?;
-        c.set_read_timeout(Some(Duration::from_secs(3)))?;
-        write!(c, "GET / HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n")?;
-        let mut out = vec![];
-        c.read_to_end(&mut out)?;
-        Ok(String::from_utf8_lossy(&out).into_owned())
+/// پورت را می‌گیرد. اگر پنل از قبل اجراست: پنجره‌اش را جلو می‌آورد (None)،
+/// یا اگر فقط سرورِ بی‌پنجره‌ای مانده، آن را می‌بندد و جایش را می‌گیرد.
+fn bind(addr: &str, port: u16, app: bool) -> Result<Option<Server>, String> {
+    let mut last = match Server::http(addr) {
+        Ok(s) => return Ok(Some(s)),
+        Err(e) => e.to_string(),
     };
-    ask().is_ok_and(|r| r.starts_with("HTTP/1.1 200") && r.contains("ax3-panel-login"))
+    let Some(pid) = desktop::holder(port).filter(|_| app) else { return Err(last) };
+    if let Some(b) = desktop::browser() {
+        if !desktop::raise(b) {
+            desktop::open(addr);
+        }
+        return Ok(None);
+    }
+    let _ = Command::new("kill").arg(pid.to_string()).status();
+    for _ in 0..30 {
+        std::thread::sleep(Duration::from_millis(100));
+        match Server::http(addr) {
+            Ok(s) => return Ok(Some(s)),
+            Err(e) => last = e.to_string(),
+        }
+    }
+    Err(last)
 }
 
 fn main() {
+    if let Ok(password) = std::env::var(router::ASKPASS) {
+        println!("{password}");
+        return;
+    }
     let app = std::env::args().nth(1).as_deref() != Some("--server");
-    let port = std::env::var("AX3_PANEL_PORT").unwrap_or_else(|_| "8790".into());
+    let port: u16 = std::env::var("AX3_PANEL_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(8790);
     let path = std::env::var_os("AX3_PANEL_CONFIG").map(PathBuf::from).unwrap_or_else(|| {
         PathBuf::from(std::env::var_os("HOME").expect("HOME")).join(".config/ax3-panel/config.json")
     });
     let addr = format!("127.0.0.1:{port}");
-    let server = match Server::http(&addr) {
-        Ok(s) => s,
-        Err(_) if app && is_panel(&addr) => {
-            window(&addr); // پنل از قبل باز است
-            return;
-        }
+    let server = match bind(&addr, port, app) {
+        Ok(Some(s)) => s,
+        Ok(None) => return,
         Err(e) => {
             if app {
-                let text = format!("پورت {port} مشغول است. اگر نسخهٔ قبلی پنل باز است، آن را ببندید.");
+                let text = format!("برنامهٔ دیگری پورت {port} را گرفته است.");
                 let _ = Command::new("notify-send").args(["پنل روتر", &text]).status();
             }
             eprintln!("پنل روی {addr} اجرا نشد: {e}");
@@ -234,20 +231,23 @@ fn main() {
     let hosts = [addr.clone(), format!("localhost:{port}")];
     println!("http://{addr}   config: {}", path.display());
     if app {
-        match window(&addr) {
-            Some(mut child) => {
-                std::thread::spawn(move || {
-                    let start = Instant::now();
-                    let _ = child.wait();
-                    // خروج فوری یعنی پنجره به مرورگری که از قبل باز بود سپرده شده؛ سرور باید بماند
-                    if start.elapsed() > Duration::from_secs(5) {
-                        std::process::exit(0);
+        // پنجره‌ای که از قبل باز مانده جلو می‌آید تا تغییرات ذخیره‌نشده‌اش نپرد
+        if desktop::browser().is_some_and(desktop::raise) || desktop::open(&addr) {
+            std::thread::spawn(|| {
+                let start = Instant::now();
+                while desktop::browser().is_none() {
+                    if start.elapsed() > Duration::from_secs(30) {
+                        return;
                     }
-                });
-            }
-            None => {
-                let _ = Command::new("xdg-open").arg(format!("http://{addr}/")).spawn();
-            }
+                    std::thread::sleep(Duration::from_millis(200));
+                }
+                while desktop::browser().is_some() {
+                    std::thread::sleep(Duration::from_millis(500));
+                }
+                std::process::exit(0);
+            });
+        } else {
+            let _ = Command::new("xdg-open").arg(format!("http://{addr}/")).spawn();
         }
     }
     // ponytail: تک‌درخواستی و بدون HTTPS، چون فقط روی 127.0.0.1 است؛ پیش از بازکردن روی LAN هر دو لازم است
