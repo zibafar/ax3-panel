@@ -31,7 +31,7 @@
   ],
   "routing": {
     "id": "routing",
-    "domains": ["ir", "filimo.com", "localhost", "test"],
+    "domains": ["ir", "filimo.com", "tamasha.com", "cafebazaar.org", "sb24.com", "blubank.com", "bankino.digital", "zarinpal.com", "mydigipay.com", "aparat.com", "digikala.com", "torob.com", "bale.ai", "eitaa.com", "localhost", "test"],
     "ips": ["geoip:private", "127.0.0.1", "203.0.113.5"]
   },
   "wireguard": {"id": "wireguard", "enabled": false, "host": "ubuntu", "port": 51820, "subnet": "10.50.0.1/24"},
