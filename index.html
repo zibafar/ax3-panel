@@ -38,7 +38,7 @@ textarea{height:190px;resize:vertical}.ltr{direction:ltr;text-align:left}.key{fo
 .check input:checked{background:#6a70ea}.check input:checked::after{inset-inline-start:19px}
 button{font:inherit;font-weight:600;color:inherit;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 16px;cursor:pointer}
 button:hover{background:#ffffff2b}button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:default}.pri{background:var(--act);border-color:#7d82ee}.pri:hover{background:#6065d8}
-.link{background:none;border:0;padding:0;color:var(--bad);font-size:.85rem;font-weight:500;text-decoration:underline}.link:hover{background:none}.del{color:var(--bad);margin-top:18px}
+.link{background:none;border:0;padding:0;color:var(--bad);font-size:.85rem;font-weight:500;text-decoration:underline}.link:hover{background:none}.del{color:var(--bad)}.acts{display:flex;gap:10px;margin-top:18px}.eye{color:var(--link);margin-inline-end:14px}
 :focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .part{border-top:1px solid var(--line);margin-top:20px;padding-top:14px}.part .grid{margin-top:8px}.part textarea{height:120px}
 .lab a{font-weight:400;font-size:.85rem;color:var(--link);margin-inline-start:10px}.pick{font-weight:500}
@@ -106,6 +106,13 @@ function secret(f,o){
   const input=f.type==='file'?el('input',{type:'file',async onchange(){const x=this.files[0];if(!x)return;if(x.size>500000)return say('فایل بزرگ‌تر از ۵۰۰ کیلوبایت است','bad');o[f.k]=await x.text();touch();paint()}})
     :el('input',{type:'password',className:'ltr',autocomplete:'new-password',oninput(){if(this.value){o[f.k]=this.value;touch()}else o[f.k]=was;paint()}});
   const box=el('div',{},el('label',{},f.label,note,input));paint();
+  if(f.type==='secret'&&S.vpns.includes(o)){
+    let timer;const hide=()=>{clearTimeout(timer);input.type='password';if(typeof o[f.k]!=='string')input.value='';eye.textContent='نمایش'};
+    const eye=el('button',{type:'button',className:'link eye','aria-label':'نمایش یا پنهان‌کردن '+f.label,async onclick(){
+      if(input.type==='text')return hide();
+      try{if(!input.value&&o[f.k]?.saved)input.value=(await api('/api/reveal',{id:o.id,key:f.k})).value}catch(x){return say(x.message,'bad')}
+      input.type='text';eye.textContent='پنهان';timer=setTimeout(hide,30000)}},'نمایش');
+    box.append(eye)}
   if(was?.saved)box.append(el('button',{type:'button',className:'link',onclick(){o[f.k]=null;input.value='';touch();paint()}},'پاک‌کردن'));
   return box}
 function form(sec,o){
@@ -135,11 +142,16 @@ function remove(sec,o){
     if(f.type==='refs')x[f.k]=(x[f.k]||[]).filter(i=>i!==o.id);
     else if(x[f.k]===o.id)x[f.k]=(f.extra||[]).includes('block')?'block':''}
   touch();draw()}
+function exporter(o){
+  return el('button',{type:'button',title:'فایل رمزها را بدون رمزنگاری دارد',async onclick(){
+    if(dirty)return say('اول تغییرات را ذخیره کنید','warn');
+    try{const r=await api('/api/export',{id:o.id}),a=el('a',{href:URL.createObjectURL(new Blob([r.text],{type:'application/octet-stream'})),download:(o.name||'vpn').replace(/[^\p{L}\p{N}_-]+/gu,'-')+'.'+r.ext});
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);say(o.type==='openvpn'?'فایل ovpn دانلود شد؛ نام کاربری و رمز داخلش نیست':'کانفیگ دانلود شد؛ رمزها داخل فایل است','ok')}catch(x){say(x.message,'bad')}}},'دانلود کانفیگ')}
 function section(sec){
   const out=[el('h1',{},sec.title),el('p',{className:'mute'},sec.help)];
   if(sec.kind==='one')return[...out,el('div',{className:'card'},form(sec,S[sec.id])),...(sec.id==='router'?[sshCard()]:[])];
   for(const o of S[sec.id])out.push(el('details',{className:'card',open:open.has(sec.id+o.id),ontoggle(){this.open?open.add(sec.id+o.id):open.delete(sec.id+o.id)}},
-    el('summary',{},...(sec.id==='networks'?[tile('policy',tint(o.id),1)]:[]),o.name||'بدون نام',...(sec.id==='networks'&&!o._missing?.length?[el('span',{className:'mute'},gist(o))]:[status(o)])),form(sec,o),...(sec.id==='networks'?[el('div',{className:'part'},tester('این پالیسی با یک سایت چه می‌کند؟','youtube.com',()=>({policy:o.id})))]:[]),el('button',{type:'button',className:'del',onclick:()=>remove(sec,o)},'حذف '+sec.item)));
+    el('summary',{},...(sec.id==='networks'?[tile('policy',tint(o.id),1)]:[]),o.name||'بدون نام',...(sec.id==='networks'&&!o._missing?.length?[el('span',{className:'mute'},gist(o))]:[status(o)])),form(sec,o),...(sec.id==='networks'?[el('div',{className:'part'},tester('این پالیسی با یک سایت چه می‌کند؟','youtube.com',()=>({policy:o.id})))]:[]),el('div',{className:'acts'},...(sec.id==='vpns'?[exporter(o)]:[]),el('button',{type:'button',className:'del',onclick:()=>remove(sec,o)},'حذف '+sec.item))));
   out.push(el('button',{type:'button',onclick(){const id='n'+Date.now().toString(36)+seq++;const o={id,name:''};for(const f of sec.fields)if(f.k==='mode')o.mode='open';else if(f.type==='bool')o[f.k]=['enabled','internet'].includes(f.k);S[sec.id].push(o);open.add(sec.id+id);touch();draw()}},'افزودن '+sec.item));
   return out}
 function svg(tag,props={},...kids){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(props))e.setAttribute(k,v);e.append(...kids);return e}

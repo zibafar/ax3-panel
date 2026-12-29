@@ -411,6 +411,34 @@ pub fn decide(cfg: &Value, host: &str, device: &str, policy: &str) -> Res<Value>
     }
 }
 
+/// رمز ذخیره‌شدهٔ یک VPN برای نمایش؛ بقیهٔ رمزهای پنل از این راه بیرون نمی‌آیند.
+pub fn reveal(cfg: &Value, id: &str, key: &str) -> Res<String> {
+    let secret = arr(&schema()).iter().filter(|x| x["id"] == "vpns").flat_map(|x| arr(&x["fields"]))
+        .any(|f| f["k"] == key && f["type"] == "secret");
+    arr(&cfg["vpns"]).iter().find(|v| secret && v["id"] == id).and_then(|v| v[key].as_str())
+        .map(str::to_string).ok_or_else(|| "رمزی ذخیره نشده است".into())
+}
+
+/// کانفیگ یک VPN: (پسوند، متن). فایل‌های واردشده دست‌نخورده برمی‌گردند.
+pub fn export(cfg: &Value, id: &str) -> Res<(&'static str, String)> {
+    let v = arr(&cfg["vpns"]).iter().find(|v| v["id"] == id).ok_or("اول این VPN را ذخیره کنید")?;
+    let need = |k: &str| v[k].as_str().filter(|x| !x.is_empty()).ok_or("اطلاعات این VPN کامل نیست");
+    Ok(match s(v, "type") {
+        "openvpn" => ("ovpn", need("ovpn")?.into()),
+        "wireguard" if v["wg_input"] == "manual" => {
+            let psk = v["wg_psk"].as_str().filter(|x| !x.is_empty()).map(|k| format!("PresharedKey = {k}\n")).unwrap_or_default();
+            let port = v["wg_port"].as_u64().ok_or("اطلاعات این VPN کامل نیست")?;
+            ("conf", format!("[Interface]\nPrivateKey = {}\nAddress = {}\n\n[Peer]\nPublicKey = {}\n{psk}Endpoint = {}:{port}\nAllowedIPs = 0.0.0.0/0\nPersistentKeepalive = 25\n",
+                need("wg_private")?, need("wg_address")?, need("wg_public")?, need("wg_endpoint")?))
+        }
+        "wireguard" => ("conf", need("conf")?.into()),
+        "xray" => ("txt", format!("{}\n", need("link")?)),
+        "l2tp" => ("txt", format!("Type: L2TP/IPsec\nServer: {}\nUsername: {}\nPassword: {}\nIPsec PSK: {}\n",
+            need("server")?, need("username")?, need("password")?, need("psk")?)),
+        _ => return Err("نوع این VPN انتخاب نشده است".into()),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -549,5 +577,23 @@ mod tests {
         bad(&|p| p["wgpeers"] = json!([{"id": "p", "name": "p", "ip": "10.50.0.2", "public": "abc"}]));
         bad(&|p| p["wireguard"]["private"] = json!("abc"));
         bad(&|p| p["wireguard"]["subnet"] = json!("10.77.10.1/24"));
+    }
+
+    #[test]
+    fn reveals_and_exports_vpns_only() {
+        let c = json!({"router": {"password": "R"}, "wifi": [{"id": "w", "password": "W"}], "vpns": [
+            {"id": "a", "type": "l2tp", "server": "h", "username": "u", "password": "p1", "psk": "k"},
+            {"id": "b", "type": "openvpn", "ovpn": "client\r\nremote x 1\r\n", "password": "p2"},
+            {"id": "c", "type": "wireguard", "wg_input": "manual", "wg_private": "PR", "wg_public": "PU", "wg_address": "10.8.0.2/32", "wg_endpoint": "e", "wg_port": 51820},
+            {"id": "d", "type": "xray"}]});
+        assert_eq!(reveal(&c, "a", "password").unwrap(), "p1");
+        for (id, k) in [("w", "password"), ("a", "username"), ("b", "ovpn"), ("d", "link"), ("zz", "password")] {
+            assert!(reveal(&c, id, k).is_err());
+        }
+        assert_eq!(export(&c, "b").unwrap(), ("ovpn", "client\r\nremote x 1\r\n".into()));
+        assert!(export(&c, "a").unwrap().1.contains("Password: p1\nIPsec PSK: k\n"));
+        let wg = export(&c, "c").unwrap().1;
+        assert!(wg.contains("Endpoint = e:51820\n") && !wg.contains("Preshared"));
+        assert!(export(&c, "d").is_err() && export(&c, "w").is_err());
     }
 }

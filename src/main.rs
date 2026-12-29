@@ -132,6 +132,15 @@ fn api(req: &mut Request, path: &Path, auth: &mut Auth) -> Result<Reply, String>
                 Ok((200, auth.change(q["old"].as_str().unwrap_or(""), q["new"].as_str().unwrap_or(""))?))
             }
             "/api/config" => save(req, path),
+            "/api/reveal" => {
+                let q = body(req)?;
+                let value = config::reveal(&load(path)?, q["id"].as_str().unwrap_or(""), q["key"].as_str().unwrap_or(""))?;
+                Ok((200, json!({"value": value})))
+            }
+            "/api/export" => {
+                let (ext, text) = config::export(&load(path)?, body(req)?["id"].as_str().unwrap_or(""))?;
+                Ok((200, json!({"ext": ext, "text": text})))
+            }
             "/api/scan" => Ok((200, scan()?)),
             "/api/router" => {
                 let q = body(req)?;
