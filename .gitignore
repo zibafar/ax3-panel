@@ -1,0 +1,15 @@
+/target/
+
+# اطلاعات خصوصی و دیتابیس؛ محل اصلی‌شان ~/.config/ax3-panel است
+config.json*
+auth.json*
+seed.local.json
+*.db
+*.sqlite*
+.env*
+*.ovpn
+*.conf
+*.key
+*.pem
+*.rsc
+*.backup

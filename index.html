@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<title>پنل روتر خانه</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url(/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:block}
+:root{color-scheme:dark;--card:#ffffff0f;--card2:#ffffff17;--line:#ffffff1c;--edge:#ffffff3d;--field:#070b2680;--ink:#f3f4fd;--mute:#b3b9d9;--act:#5257c9;--link:#6fd0f5;--ok:#4fe08d;--bad:#ff9a9f;--warn:#ffb466;--amber:#fbc02d;
+--c0:#5aa9f5;--c1:#f09a4a;--c2:#8a8ff5;--c3:#f07fae;--c4:#43c6dd;--c5:#5fd39a;--c6:#d3b955;--c7:#c58df2}
+*{box-sizing:border-box}
+html{background:#0b0d2b}
+body{margin:0;color:var(--ink);font:14.5px/1.75 Vazirmatn,Tahoma,sans-serif;display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh;background:linear-gradient(255deg,#2a0f3f 0%,#1a1036 24%,#0a0d2c 52%,#072350 82%,#07427a 100%) fixed}
+aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px 14px;background:#0b061f66;border-inline-end:1px solid var(--line)}
+nav{flex:1;overflow:auto;scrollbar-width:thin;margin-bottom:12px}
+.brand{display:flex;gap:11px;align-items:center;font-weight:800;font-size:1.12rem;padding:2px 8px 10px}.brand img{width:38px;height:38px;filter:drop-shadow(0 0 12px #7c6cff99)}
+nav h2{font-size:.76rem;font-weight:500;color:var(--mute);margin:10px 11px 1px}
+nav a{display:flex;gap:11px;align-items:center;color:inherit;text-decoration:none;padding:4px 11px;border-radius:10px;border:1px solid transparent}
+nav a svg{width:17px;height:17px;flex:none;color:var(--mute)}nav a:hover{background:var(--card)}
+nav a[aria-current]{background:#ffffff26;border-color:var(--line);font-weight:600}nav a[aria-current] svg{color:var(--ink)}
+nav i{margin-inline-start:auto;font-style:normal;font-size:.8rem;font-weight:700;color:var(--warn)}
+.bar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;display:grid;gap:7px;text-align:center;font-size:.88rem}.bar span:empty{display:none}
+main{padding:26px 28px 40px;max-width:1320px;width:100%}
+h1{font-size:1.6rem;font-weight:800;line-height:1.5;margin:0}h2{font-size:1.02rem;font-weight:700;margin:0 0 6px}h3{font-size:.97rem;font-weight:700;margin:0 0 2px;color:var(--link)}
+p{margin:2px 0 16px;max-width:75ch}.mute{color:var(--mute)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:700;list-style:none;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:auto;transition:transform .18s}details[open]>summary::after{transform:rotate(225deg)}
+summary span{font-weight:400;font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:14px 16px;align-items:start}details>.grid,details>div>.grid:first-child{margin-top:16px}
+label,.lab{display:block;font-weight:600;font-size:.89rem}label small,.lab small{font-weight:400;margin-inline-start:8px}
+input,select,textarea{font:inherit;font-size:.95rem;font-weight:400;color:inherit;background:var(--field);border:1px solid var(--edge);border-radius:10px;padding:6px 12px;width:100%;height:41px;margin-top:4px}
+option{background:#151a40;color:var(--ink)}input:hover,select:hover,textarea:hover{border-color:var(--mute)}input::placeholder{color:var(--mute);opacity:.75}
+textarea{height:190px;resize:vertical}.ltr{direction:ltr;text-align:left}.key{font-size:.8rem}.wide{grid-column:1/-1}input[type=file]{padding:5px 8px}
+.check{display:flex;gap:10px;align-items:center;font-weight:500;min-height:36px;cursor:pointer}.solo{padding-top:30px}
+.check input{appearance:none;flex:none;width:38px;height:22px;padding:0;margin:0;border:0;border-radius:99px;background:#ffffff38;position:relative;cursor:pointer;transition:background .18s}
+.check input::after{content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:inset-inline-start .18s}
+.check input:checked{background:#6a70ea}.check input:checked::after{inset-inline-start:19px}
+button{font:inherit;font-weight:600;color:inherit;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 16px;cursor:pointer}
+button:hover{background:#ffffff2b}button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:default}.pri{background:var(--act);border-color:#7d82ee}.pri:hover{background:#6065d8}
+.link{background:none;border:0;padding:0;color:var(--bad);font-size:.85rem;font-weight:500;text-decoration:underline}.link:hover{background:none}.del{color:var(--bad);margin-top:18px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.part{border-top:1px solid var(--line);margin-top:20px;padding-top:14px}.part .grid{margin-top:8px}.part textarea{height:120px}
+.lab a{font-weight:400;font-size:.85rem;color:var(--link);margin-inline-start:10px}.pick{font-weight:500}
+.head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-bottom:14px}.head p,.head h2{margin:0}
+.tile{--t:var(--c1);width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;background:linear-gradient(145deg,color-mix(in srgb,var(--t) 72%,#0b1036),color-mix(in srgb,var(--t) 34%,#0b1036));border:1px solid color-mix(in srgb,var(--t) 65%,transparent)}.tile svg{width:22px;height:22px}.tile.sm{width:28px;height:28px;border-radius:8px}.tile.sm svg{width:16px;height:16px}
+.live{display:inline-flex;gap:6px;align-items:center;font-weight:400;font-size:.82rem;color:var(--mute)}.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mute)}.live.on::before{background:var(--ok)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}.pills button{border-radius:99px;padding:3px 14px;font-weight:500;font-size:.88rem}.pills [aria-pressed=true]{background:var(--act);border-color:#7d82ee}
+.tools{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}.tools input{width:230px;margin:0}
+.devs{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px;align-items:start}.devs .card{margin:0}.devs .full{grid-column:1/-1}
+.top{display:flex;gap:11px;align-items:center;margin-bottom:10px}.top>div{flex:1;min-width:0}.top b{display:block;line-height:1.5;overflow-wrap:anywhere}.tag{font-size:.8rem;font-weight:600;text-align:center;color:var(--t)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 12px;font-size:.86rem}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:right}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px 18px;align-items:start}.dash .card{margin:0}.dash>div{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.weak{padding:10px 18px}.weak a{color:var(--link)}
+.login{border:1px solid var(--line);border-radius:20px;background:#161a45;color:var(--ink);padding:30px 32px;width:min(350px,calc(100vw - 28px))}.login::backdrop{background:linear-gradient(255deg,#2a0f3f,#0a0d2c 50%,#07427a)}.login form{display:grid;gap:14px;text-align:center}.login label{text-align:start}.login img{width:68px;margin:auto;filter:drop-shadow(0 0 18px #7c6cff99)}.login h1{font-size:1.25rem}
+.map{display:block;width:100%;height:auto;direction:rtl;overflow:visible}.map text{font:600 13.5px Vazirmatn;fill:var(--ink);text-anchor:middle}.map .sub{font-weight:400;font-size:11.5px;fill:var(--mute)}.map .wire{stroke:#7fa8e8;stroke-opacity:.45;stroke-width:1.2}.map .halo{fill:#1a86c41f;stroke:#3fa9e64d}.map a:hover .ringed{stroke-width:3}.map a:focus-visible{outline:none}.map a:focus-visible .ringed{stroke:#fff;stroke-width:3}
+.busy .halo{transform-origin:380px 190px;animation:pulse 1.4s ease-out infinite}@keyframes pulse{from{transform:scale(.75);opacity:1}to{transform:scale(1.35);opacity:0}}
+.table{overflow-x:auto;margin:0 -18px -16px}table{border-collapse:collapse;width:100%;min-width:560px;font-size:.88rem}th{color:var(--mute);font-weight:500;text-align:right;padding:6px 18px;background:#ffffff0a}td{padding:6px 18px;border-top:1px solid var(--line)}td a{display:flex;gap:10px;align-items:center;color:inherit;font-weight:600;text-decoration:none}td a:hover{text-decoration:underline}tbody tr:hover{background:var(--card)}td.ltr{text-align:right}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.trio div+div{border-inline-start:1px solid var(--line)}.trio b{display:block;font-size:1.45rem;line-height:1.5}.trio span{font-size:.8rem;color:var(--mute)}
+.gauge{display:block;width:100%;max-width:240px;margin:2px auto 0}.gauge text{font:800 36px Vazirmatn;fill:#fff;text-anchor:middle}
+.stat{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:.9rem}h2+.stat{border:0}.stat b{font-weight:600;unicode-bidi:isolate}
+.todo{list-style:none;padding:0;margin:0;font-size:.9rem}.todo li{padding:6px 0;border-top:1px solid var(--line)}.todo li:first-child{border:0}.todo a,.todo span{unicode-bidi:isolate}.todo a{color:var(--link);font-weight:600}
+@media(max-width:1080px){.dash{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){body{display:block}aside{position:static;height:auto;padding:12px}nav{display:flex;flex-wrap:wrap;gap:2px;margin:0}.brand{width:100%}nav h2{display:none}main{padding:18px 14px 120px}.bar{position:fixed;inset:auto 12px 12px;z-index:2;background:#1b1c47}.tools input{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<aside><nav id="nav" aria-label="بخش‌ها"></nav><div class="bar"><span id="msg" role="status"></span><button id="save" class="pri" disabled>ذخیره</button></div></aside><main id="main"></main>
+<script>
+const $=i=>document.getElementById(i);let SC,S,dirty=false,seq=0;const open=new Set();
+const NAMES={direct:'مستقیم',block:'بسته'};
+function el(tag,props={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids);return e}
+function say(t,c=''){$('msg').textContent=t;$('msg').className=c}
+function touch(){dirty=true;$('save').disabled=false;say('تغییرات ذخیره نشده','warn')}
+const list=sec=>sec.kind==='one'?[S[sec.id]]:S[sec.id];
+const shown=(f,o)=>Object.entries(f.when||{}).every(([k,a])=>a.includes(o[k]));
+const nameOf=(ref,id)=>NAMES[id]||S[ref].find(x=>x.id===id)?.name||id;
+const puny=d=>{if(/^[\x00-\x7f]*$/.test(d))return d;try{return new URL('http://'+d.replace(/^\.+/,'')).hostname}catch{return d}};
+function field(f,o){
+  const set=v=>{o[f.k]=v;touch()},v=o[f.k];
+  if(f.k==='allow_lists')return '';
+  if(f.k==='block_lists')return el('div',{className:'wide'},el('div',{className:'lab'},'گروه سایت‌ها',el('a',{href:'#lists'},'ویرایش گروه‌ها')),el('div',{className:'grid three'},...S.lists.map(l=>{
+    const has=k=>(o[k]||[]).includes(l.id);
+    return el('label',{className:'pick'},l.name||'بدون نام',el('select',{onchange(){for(const k of ['block_lists','allow_lists']){o[k]=(o[k]||[]).filter(i=>i!==l.id);if(this.value===k)o[k].push(l.id)}touch()}},
+      ...[['',o.mode==='only'?'طبق حالت (بسته)':'طبق حالت (باز)'],['block_lists','بسته'],['allow_lists','مجاز']].map(([k,n])=>el('option',{value:k,selected:k?has(k):false},n))))})));
+  if(f.type==='bool')return el('label',{className:'check'+(f.group?'':' solo')},el('input',{type:'checkbox',checked:!!v,onchange(){set(this.checked);draw()}}),f.label);
+  if(f.type==='checks'||f.type==='refs'){
+    const opts=f.type==='checks'?f.options:S[f.ref].filter(x=>x!==o).map(x=>[x.id,x.name]);
+    return el('div',{className:'wide',role:'group','aria-label':f.label},el('div',{className:'lab'},f.label),el('div',{className:'grid',style:'gap:0 14px;margin-top:4px'},...opts.map(([k,l])=>
+      el('label',{className:'check'},el('input',{type:'checkbox',checked:(v||[]).includes(k),onchange(){const c=new Set(o[f.k]||[]);this.checked?c.add(k):c.delete(k);set([...c])}}),l))))}
+  if(f.type==='secret'||f.type==='file')return secret(f,o);
+  const lab=el('label',{},f.label);
+  if(f.type==='select'||f.type==='ref'){
+    const opts=f.type==='select'?f.options:[...(f.extra||[]).map(k=>[k,NAMES[k]]),...S[f.ref].map(x=>[x.id,x.name||'بدون نام'])];
+    lab.append(el('select',{onchange(){set(this.value);if(f.k==='network'&&o.ip){const n=S.networks.find(x=>x.id===o.network)?.subnet||'';o.ip=n.endsWith('/24')?n.split('.').slice(0,3).join('.')+'.'+o.ip.split('.').pop():''}if(f.type==='select'||f.k==='network')draw()}},el('option',{value:''},f.empty||'انتخاب کنید'),...opts.map(([k,l])=>el('option',{value:k,selected:k===v},l))));
+  }else if(['domains','ips','ids'].includes(f.type)){
+    lab.append(el('small',{className:'mute'},'هر خط یک مورد'),el('textarea',{className:'ltr',spellcheck:false,value:(v||[]).join('\n'),oninput(){set(this.value.split(/[\s,،]+/).filter(Boolean).map(x=>f.type==='domains'?puny(x):x))}}));
+  }else if(f.type==='longtext'){lab.className='wide';lab.append(el('textarea',{value:v||'',oninput(){set(this.value)}}));
+  }else{const num=f.type==='int';
+    lab.append(el('input',{className:(f.type==='text'&&!f.ltr?'':'ltr')+(f.type==='wgkey'?' key':''),type:num?'number':f.type==='time'?'time':'text',placeholder:f.hint||'',spellcheck:false,autocomplete:'off',value:v??'',oninput(){set(num&&this.value!==''?+this.value:this.value)}}));}
+  return lab}
+function secret(f,o){
+  const was=o[f.k],note=el('small');
+  const paint=()=>{const v=o[f.k];[note.textContent,note.className]=v===null?['با ذخیره پاک می‌شود','bad']:typeof v==='string'&&v?['آمادهٔ ذخیره','warn']:v?.saved?['ذخیره شده','ok']:['وارد نشده','mute']};
+  const input=f.type==='file'?el('input',{type:'file',async onchange(){const x=this.files[0];if(!x)return;if(x.size>500000)return say('فایل بزرگ‌تر از ۵۰۰ کیلوبایت است','bad');o[f.k]=await x.text();touch();paint()}})
+    :el('input',{type:'password',className:'ltr',autocomplete:'new-password',oninput(){if(this.value){o[f.k]=this.value;touch()}else o[f.k]=was;paint()}});
+  const box=el('div',{},el('label',{},f.label,note,input));paint();
+  if(was?.saved)box.append(el('button',{type:'button',className:'link',onclick(){o[f.k]=null;input.value='';touch();paint()}},'پاک‌کردن'));
+  return box}
+function form(sec,o){
+  const parts=[];
+  for(const f of sec.fields.filter(f=>shown(f,o))){let p=parts.at(-1);if(!p||p.g!==f.group)parts.push(p={g:f.group,grid:el('div',{className:'grid'})});p.grid.append(field(f,o))}
+  if(parts.length===1)return parts[0].grid;
+  return el('div',{},...parts.map(p=>!p.g?p.grid:p.g==='فنی'?el('details',{className:'part',open:open.has('tech'+o.id),ontoggle(){this.open?open.add('tech'+o.id):open.delete('tech'+o.id)}},el('summary',{},p.g),p.grid):el('section',{className:'part'},el('h3',{},p.g),p.grid)))}
+const WHY={internet:'اینترنت این پالیسی خاموش است',not_allowed:'در مجازها نیست',default:'مسیر عادی پالیسی'};
+function explain(r){
+  const rule=r.rule?`\u2066${r.rule}\u2069`:'',why=r.why==='blocked'?`${rule} ${r.from?`در گروه «${r.from}»`:'در سایت‌های بسته'} است`:r.why==='list'?`${rule} در ${r.target==='direct'?'مستقیم‌ها':'فهرست این VPN'} است`:WHY[r.why];
+  return `${r.target==='block'?'بسته':r.target==='direct'?'باز، مستقیم':'باز، از VPN '+nameOf('vpns',r.target)}. پالیسی «${r.policy}»: ${why}`}
+function tester(title,value,who,pick){
+  const res=el('p',{role:'status',style:'margin:10px 0 0'}),host=el('input',{className:'ltr',value,spellcheck:false});
+  return el('form',{async onsubmit(e){e.preventDefault();try{const r=await api('/api/test',{config:S,host:puny(host.value.trim()),...who()});res.className=r.target==='block'?'bad':'ok';res.textContent=explain(r)}catch(x){res.className='bad';res.textContent=x.message}}},
+    el(pick?'h2':'h3',{},title),el('div',{className:'grid',style:'align-items:end'},el('label',{},'سایت یا IP',host),...(pick?[el('label',{},'دستگاه',pick)]:[]),el('button',{style:'height:42px'},'بررسی')),res)}
+function gist(o){
+  const names=(k,ref)=>(o[k]||[]).map(i=>nameOf(ref,i)),b=[...names('block_lists','lists'),...(o.block_domains||[])],a=[...names('allow_lists','lists'),...(o.allow_domains||[])];
+  const few=x=>x.slice(0,3).join('، ')+(x.length>3?` و ${(x.length-3).toLocaleString('fa')} مورد دیگر`:'');
+  if(!o.internet)return'بدون اینترنت';
+  return[o.mode==='only'?(a.length?'فقط '+few(a):'هیچ سایتی مجاز نشده'):b.length?'همه باز جز '+few(b):'همهٔ سایت‌ها باز',o.route==='direct'?'مستقیم':o.route==='block'?'مسیر عادی بسته':o.route?'از '+nameOf('vpns',o.route):'',o.from&&o.to?`\u2066${o.from}\u2069 تا \u2066${o.to}\u2069`:'',o.limit?`${o.limit.toLocaleString('fa')} مگابیت`:''].filter(Boolean).join(' · ')}
+function status(o){const m=o._missing;return el('span',{className:!m?'mute':m.length?'warn':'ok'},!m?'ذخیره نشده':m.length?'مانده: '+m.join('، '):'کامل')}
+function remove(sec,o){
+  if(!confirm(`«${o.name||'بدون نام'}» حذف شود؟ رمزهای ذخیره‌شده‌اش هم پاک می‌شود.`))return;
+  S[sec.id]=S[sec.id].filter(x=>x!==o);
+  // مسیر VPN حذف‌شده «بسته» می‌شود، نه مستقیم
+  for(const s of SC)for(const f of s.fields)if(f.ref===sec.id)for(const x of list(s)){
+    if(f.type==='refs')x[f.k]=(x[f.k]||[]).filter(i=>i!==o.id);
+    else if(x[f.k]===o.id)x[f.k]=(f.extra||[]).includes('block')?'block':''}
+  touch();draw()}
+function section(sec){
+  const out=[el('h1',{},sec.title),el('p',{className:'mute'},sec.help)];
+  if(sec.kind==='one')return[...out,el('div',{className:'card'},form(sec,S[sec.id]))];
+  for(const o of S[sec.id])out.push(el('details',{className:'card',open:open.has(sec.id+o.id),ontoggle(){this.open?open.add(sec.id+o.id):open.delete(sec.id+o.id)}},
+    el('summary',{},...(sec.id==='networks'?[tile('policy',tint(o.id),1)]:[]),o.name||'بدون نام',...(sec.id==='networks'&&!o._missing?.length?[el('span',{className:'mute'},gist(o))]:[status(o)])),form(sec,o),...(sec.id==='networks'?[el('div',{className:'part'},tester('این پالیسی با یک سایت چه می‌کند؟','youtube.com',()=>({policy:o.id})))]:[]),el('button',{type:'button',className:'del',onclick:()=>remove(sec,o)},'حذف '+sec.item)));
+  out.push(el('button',{type:'button',onclick(){const id='n'+Date.now().toString(36)+seq++;const o={id,name:''};for(const f of sec.fields)if(f.k==='mode')o.mode='open';else if(f.type==='bool')o[f.k]=['enabled','internet'].includes(f.k);S[sec.id].push(o);open.add(sec.id+id);touch();draw()}},'افزودن '+sec.item));
+  return out}
+function svg(tag,props={},...kids){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(props))e.setAttribute(k,v);e.append(...kids);return e}
+const n=x=>x.toLocaleString('fa');
+const KIND={policy:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',phone:'M8 2h8v20H8zM11 18h2',laptop:'M5 5h14v10H5zM2 19h20',tv:'M3 5h18v12H3zM8 21h8',camera:'M12 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6M8 21h8',server:'M4 4h16v7H4zM4 13h16v7H4zM8 7.5h.01M8 16.5h.01',console:'M7 8h10a5 5 0 0 1 5 5c0 4-3 5-5 2H7c-2 3-5 2-5-2a5 5 0 0 1 5-5M8 10v3M6.5 11.5h3',other:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'};
+const icon=(d,props={})=>svg('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',...props},svg('path',{d}));
+const tint=id=>{const i=S.networks.findIndex(x=>x.id===id);return i<0?'var(--c1)':`var(--c${[5,6,2,3,4,0,7][i%7]})`};
+const tile=(kind,color,small)=>el('span',{className:'tile'+(small?' sm':''),style:'--t:'+color},icon(KIND[kind]||KIND.other));
+const mac=d=>(d.mac||'').toUpperCase().replace(/-/g,':');
+const varies=m=>(parseInt(m.slice(0,2),16)&2)>0;
+let found=null,filter='all',query='';
+const unknown=()=>{const known=new Set(S.devices.map(mac));return(found||[]).filter(f=>!known.has(f.mac))};
+const guest=()=>S.networks.find(x=>x.id===S.wifi[0]?.network);
+// وضعیت فقط از آخرین جست‌وجو می‌آید؛ پیش از آن چیزی ادعا نمی‌شود
+const live=m=>!found?['بررسی نشده','']:found.some(f=>f.mac===m)?['وصل','on']:['دیده نشد',''];
+const all=()=>[...S.devices.map(d=>({d,name:d.name||'بدون نام',mac:mac(d),ip:d.ip||'خودکار',kind:d.kind,policy:d.network,color:tint(d.network)})),
+  ...unknown().map(f=>({name:'دستگاه '+f.mac.slice(-5),mac:f.mac,ip:f.ip,kind:'other',color:'var(--c1)'}))];
+const policyName=x=>x.d?(S.networks.find(p=>p.id===x.policy)?.name||'بدون پالیسی'):'ناشناس';
+function scanner(){
+  const note=el('span',{role:'status',className:'mute',style:'margin-inline-end:12px'},found&&!unknown().length?'دستگاه ناشناسی پیدا نشد':'');
+  const btn=el('button',{type:'button',async onclick(){btn.disabled=true;note.className='mute';note.textContent='در حال جست‌وجو';document.querySelector('.map')?.classList.add('busy');
+    try{found=await api('/api/scan',{});draw()}catch(x){note.className='bad';note.textContent=x.message;btn.disabled=false;document.querySelector('.map')?.classList.remove('busy')}}},found?'جست‌وجوی دوباره':'پیدا کردن دستگاه‌ها');
+  return el('div',{},note,btn)}
+function map(){
+  const cx=380,cy=190,items=all(),show=items.slice(0,10),m=svg('svg',{class:'map',viewBox:'0 0 760 412',role:'group','aria-label':'نقشهٔ دستگاه‌ها'});
+  show.forEach((x,i)=>{const a=-Math.PI/2+(i+.5)*2*Math.PI/show.length;x.x=cx+300*Math.cos(a);x.y=cy+(Math.sin(a)<0?148:142)*Math.sin(a);
+    m.append(svg('line',{class:'wire',x1:cx,y1:cy,x2:x.x,y2:x.y}),svg('circle',{cx:cx+(x.x-cx)*.56,cy:cy+(x.y-cy)*.56,r:2.6,fill:'#6fd0f5'}))});
+  m.append(svg('circle',{class:'halo',cx,cy,r:62}),svg('rect',{x:cx-41,y:cy-34,width:82,height:58,rx:14,fill:'#0d1c4a',stroke:'#4aa8ec','stroke-width':1.5}),
+    icon('M4 15h16v5H4zM7 17.5h.01M10 17.5h.01M12 11v4M8.5 8.5a5 5 0 0 1 7 0M6 5.500a9 9 0 0 1 12 0',{x:cx-23,y:cy-29,width:46,height:46,stroke:'#7fdcff'}),svg('text',{x:cx,y:cy+46},S.wifi[0]?.name||'روتر'));
+  for(const x of show){const a=svg('a',{href:'#devices','aria-label':`${x.name}، ${policyName(x)}`},svg('circle',{class:'ringed',cx:x.x,cy:x.y,r:30,fill:'#0c1238',style:'stroke:'+x.color,'stroke-width':1.6}),
+      svg('rect',{x:x.x-18,y:x.y-18,width:36,height:36,rx:10,style:`fill:color-mix(in srgb,${x.color} 48%,#0b1036)`}),icon(KIND[x.kind]||KIND.other,{x:x.x-11,y:x.y-11,width:22,height:22,stroke:'#fff'}),
+      svg('text',{x:x.x,y:x.y+47},x.name.length>18?x.name.slice(0,17)+'…':x.name),svg('text',{class:'sub',x:x.x,y:x.y+64},policyName(x)));
+    a.addEventListener('click',()=>{if(x.d)open.add('devices'+x.d.id);filter='all';query=''});m.append(a)}
+  return el('div',{},m,items.length>show.length?el('p',{className:'mute',style:'text-align:center;margin:0'},`و ${n(items.length-show.length)} دستگاه دیگر`):'')}
+function gauge(done,total){
+  const p=total?Math.floor(done/total*100):0,T=41,g=svg('svg',{class:'gauge',viewBox:'0 0 240 142',role:'img','aria-label':`${p} درصد کامل`},
+    svg('defs',{},svg('radialGradient',{id:'dome',cx:'50%',cy:'100%',r:'100%'},svg('stop',{offset:'35%','stop-color':'#1a1430'}),svg('stop',{offset:'100%','stop-color':'#e0ab2c'}))));
+  for(let i=0;i<T;i++){const a=(195-i*210/(T-1))*Math.PI/180,on=i/(T-1)*100<=p&&p>0,r=on?112:108,c=Math.cos(a),s=Math.sin(a);
+    g.append(svg('line',{x1:120+86*c,y1:116-86*s,x2:120+r*c,y2:116-r*s,'stroke-width':4.2,'stroke-linecap':'round',stroke:on?'#fbc02d':'#ffffff2e'}))}
+  g.append(svg('path',{d:'M50 128 A71 71 0 1 1 190 128 Q120 104 50 128',fill:'url(#dome)'}),svg('text',{x:120,y:104},n(p)+'٪'));return g}
+function home(){
+  const items=SC.flatMap(sec=>list(sec).map(o=>[sec,o])),left=items.filter(([,o])=>!o._missing||o._missing.length),devs=all();
+  const todo=left.map(([sec,o])=>el('li',{},el('a',{href:'#'+sec.id,onclick(){open.add(sec.id+o.id)}},sec.title+(o.name?'، '+o.name:'')),' ',el('span',{className:'mute'},o._missing?o._missing.join('، '):'ذخیره نشده')));
+  const dev=el('select',{},...S.devices.map(d=>el('option',{value:d.id},d.name)),el('option',{value:''},'دستگاه ناشناس'));dev.value=S.devices.some(d=>d.id==='lgtv')?'lgtv':'';
+  const rr=el('div',{role:'status'}),trio=(v,t,c)=>el('div',{},el('b',{className:c},v),el('span',{},t));
+  return[el('div',{className:'dash'},
+    el('div',{},
+      el('div',{className:'head',style:'margin:0'},el('div',{},el('h1',{},'شبکهٔ خانه'),el('p',{className:'mute'},'اطلاعات اینجا ذخیره می‌شود و هنوز چیزی روی روتر اعمال نمی‌شود.')),scanner()),
+      map(),
+      el('div',{className:'card'},el('div',{className:'head'},el('h2',{},'دستگاه‌ها'),el('a',{href:'#devices',style:'color:var(--link)'},'مدیریت دستگاه‌ها')),
+        el('div',{className:'table'},el('table',{},el('thead',{},el('tr',{},...['دستگاه','پالیسی','IP','MAC','وضعیت'].map(t=>el('th',{},t)))),el('tbody',{},...devs.slice(0,8).map(x=>el('tr',{},
+          el('td',{},el('a',{href:'#devices',onclick(){filter='all';query='';if(x.d)open.add('devices'+x.d.id)}},tile(x.kind,x.color,1),x.name)),el('td',{style:'color:'+x.color},policyName(x)),el('td',{className:'ltr'},x.ip),el('td',{className:'ltr'},x.mac||'—'),el('td',{},el('span',{className:'live '+live(x.mac)[1]},live(x.mac)[0])))))))),
+      el('div',{className:'card'},tester('این سایت برای این دستگاه باز است؟ از کجا می‌رود؟','youtube.com',()=>({device:dev.value}),dev))),
+    el('div',{},
+      el('div',{className:'card'},el('h2',{},'آمادگی برای کانفیگ'),gauge(items.length-left.length,items.length),el('div',{className:'mute',style:'text-align:center'},`${n(items.length-left.length)} از ${n(items.length)} مورد کامل`)),
+      el('div',{className:'card trio'},trio(n(S.devices.length),'ثبت‌شده','ok'),trio(found?n(unknown().length):'—','ناشناس','warn'),trio(n(S.networks.length),'پالیسی','')),
+      el('div',{className:'card'},el('h2',{},'مسیرهای اینترنت'),...S.wans.map(w=>el('div',{className:'stat'},el('b',{},w.name),el('span',{className:'mute'},w.role==='main'?'اصلی':w.role==='backup'?'پشتیبان':'بدون نقش'))),
+        ...S.vpns.map(v=>el('div',{className:'stat'},el('b',{},v.name),el('span',{className:v._missing?.length===0?'ok':'warn'},v._missing?.length===0?`${n((v.domains||[]).length+(v.ips||[]).length)} سایت و IP`:'ناقص')))),
+      el('div',{className:'card'},el('h2',{},todo.length?`${n(todo.length)} مورد مانده`:'همهٔ اطلاعات لازم کامل است'),el('ul',{className:'todo'},...todo)),
+      el('div',{className:'card'},el('h2',{},'دسترسی به روتر'),el('p',{className:'mute',style:'margin-bottom:10px'},'فقط می‌بیند SSH روتر جواب می‌دهد یا نه؛ وارد آن نمی‌شود.'),
+        el('button',{type:'button',async onclick(){this.disabled=true;rr.className='mute';rr.textContent='در حال بررسی';try{const r=await api('/api/reach',{});rr.className=r.mikrotik?'ok':'warn';rr.textContent=r.mikrotik?'میکروتیک جواب داد':'پورت باز است، ولی دستگاه میکروتیک به نظر نمی‌رسد'}catch(x){rr.className='bad';rr.textContent=x.message}this.disabled=false}},'بررسی اتصال'),rr)))]}
+function devicesPage(sec){
+  const policy=sec.fields.find(f=>f.k==='network'),box=el('div',{className:'devs'}),pills=el('div',{className:'pills'});
+  const add=(d)=>{S.devices.push(d);touch();draw()},newId=()=>'n'+Date.now().toString(36)+seq++;
+  const card=x=>{
+    const o=x.d,key=o&&'devices'+o.id,isOpen=o&&open.has(key),p=o?S.networks.find(q=>q.id===o.network):guest(),[text,on]=live(x.mac);
+    const top=el('div',{className:'top'},tile(x.kind,x.color),el('div',{},el('b',{},x.name),el('span',{className:'live '+on},text)),el('span',{className:'tag',style:'--t:'+x.color},policyName(x)));
+    const toggle=o&&el('button',{type:'button','aria-expanded':isOpen,onclick(){isOpen?open.delete(key):open.add(key);draw()}},isOpen?'بستن':'ویرایش');
+    if(isOpen)return el('div',{className:'card full'},top,form(sec,o),el('div',{style:'display:flex;gap:18px;margin-top:14px;align-items:center'},toggle,el('button',{type:'button',className:'link',onclick:()=>remove(sec,o)},'حذف دستگاه')));
+    const info=el('dl',{},...[['IP',x.ip],['MAC',x.mac||'وارد نشده'],['نوع MAC',!x.mac?'—':varies(x.mac)?'متغیر (خصوصی)':'ثابت'],['رفتار',p?gist(p):'پالیسی انتخاب نشده']].flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)]));
+    const kids=[top,info];
+    if(x.mac&&varies(x.mac))kids.push(el('p',{className:'warn',style:'font-size:.84rem;margin-bottom:10px'},'«آدرس Wi-Fi خصوصی» را روی این دستگاه خاموش کنید تا همیشه شناخته شود.'));
+    if(o)kids.push(field(policy,o),el('div',{style:'margin-top:10px'},toggle));
+    else kids.push(el('label',{},'پالیسی',el('select',{onchange(){if(this.value)add({id:newId(),name:x.name,mac:x.mac,kind:'other',network:this.value,notify:false})}},el('option',{value:''},`ناشناس (${guest()?.name||'بدون پالیسی'})`),...S.networks.map(q=>el('option',{value:q.id},q.name)))));
+    return el('div',{className:'card'},...kids)};
+  const paint=()=>{
+    const items=all(),opts=[['all','همه',items.length],...S.networks.map(p=>[p.id,p.name,items.filter(x=>x.policy===p.id).length]).filter(x=>x[2]),...(unknown().length?[['?','ناشناس',unknown().length]]:[])];
+    if(!opts.some(x=>x[0]===filter))filter='all';
+    pills.replaceChildren(...opts.map(([k,t,c])=>el('button',{type:'button','aria-pressed':filter===k,onclick(){filter=k;paint()}},`${t} ${n(c)}`)));
+    const q=query.trim().toLowerCase(),rows=items.filter(x=>(filter==='all'||(filter==='?'?!x.d:x.policy===filter))&&(!q||[x.name,x.mac,x.ip].some(v=>v.toLowerCase().includes(q))));
+    box.replaceChildren(...(rows.length?rows.map(card):[el('p',{className:'mute'},'دستگاهی با این مشخصات نیست.')]))};
+  paint();
+  return[el('div',{className:'head'},el('div',{},el('h1',{},sec.title),el('p',{className:'mute'},sec.help)),scanner()),
+    el('div',{className:'tools'},pills,el('input',{type:'search',placeholder:'جست‌وجوی نام، IP یا MAC','aria-label':'جست‌وجوی دستگاه',value:query,oninput(){query=this.value;paint()}})),box,
+    el('button',{type:'button',style:'margin-top:14px',onclick(){const id=newId();open.add('devices'+id);filter='all';query='';add({id,name:'',network:guest()?.id||'',notify:false})}},'افزودن دستگاه با MAC')]}
+const ICONS={account:'M15 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12M10.500 13.500L3 21M6 18l2 2','':'M3 11l9-8 9 8v10h-6v-6H9v6H3z',router:'M4 14h16v6H4zM8 17h.01M12 10v4M8 7a6 6 0 0 1 8 0',wans:KIND.other,failover:'M4 9h13l-4-4M20 15H7l4 4',networks:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',lists:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',wifi:'M3 9a13 13 0 0 1 18 0M6.5 13a8 8 0 0 1 11 0M12 18h.01',vpns:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',routing:'M5 19V9a4 4 0 0 1 4-4h10M15 1l4 4-4 4',wireguard:'M4 11l8-7 8 7v9H4zM12 20v-6',wgpeers:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 4-6 8-6s8 2 8 6',dns:KIND.server,devices:'M3 5h13v10H3zM8 19h4M18 9h4v11h-4z',forwards:'M13 4h7v16h-7M3 12h12M11 8l4 4-4 4',telegram:'M21 4L3 11l6 2 2 7 4-5 4 3z',notes:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3'};
+const GROUPS=[['افراد و دستگاه‌ها',['devices','networks','lists']],['مسیرها',['routing','vpns','dns']],['شبکهٔ خانه',['router','wans','failover','wifi','forwards']],['از راه دور',['wireguard','wgpeers','telegram']]];
+function draw(){
+  const id=location.hash.slice(1),sec=SC.find(s=>s.id===id),rest=SC.filter(s=>!GROUPS.some(g=>g[1].includes(s.id)));
+  const link=(h,t,c)=>{const a=el('a',{href:'#'+h},icon(ICONS[h]||ICONS.notes),t);if(c)a.append(el('i',{title:'مورد ناقص'},n(c)));if(h===(id==='account'?id:sec?.id||''))a.setAttribute('aria-current','page');return a};
+  const of=s=>link(s.id,s.title,list(s).filter(o=>o._missing?.length).length),keep=$('nav').scrollTop;
+  $('nav').replaceChildren(el('div',{className:'brand'},el('img',{src:'/icon.svg',alt:''}),'پنل روتر خانه'),link('','نمای کلی'),...GROUPS.flatMap(([t,ids])=>[el('h2',{},t),...ids.map(i=>SC.find(s=>s.id===i)).filter(Boolean).map(of)]),el('h2',{},'بیشتر'),...rest.map(of),link('account','رمز پنل',0));
+  $('nav').scrollTop=keep;
+  $('main').replaceChildren(...(weak&&id!=='account'?[el('div',{className:'card warn weak'},'رمز پنل هنوز 123 است. ',el('a',{href:'#account'},'رمز را عوض کنید'))]:[]),...(id==='account'?account():!sec?home():sec.id==='devices'?devicesPage(sec):section(sec)))}
+async function api(url,body){const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json','X-Session':token()},body:JSON.stringify(body)}:{headers:{'X-Session':token()}}),j=await r.json();if(r.status===401&&url!=='/api/login'){login(j.error);throw Error(j.error)}if(!r.ok)throw Error(j.error);return j}
+$('save').onclick=async()=>{$('save').disabled=true;try{S=await api('/api/config',S);dirty=false;draw();say('ذخیره شد','ok')}catch(e){$('save').disabled=false;say('ذخیره نشد. '+e.message,'bad')}};
+addEventListener('hashchange',()=>{draw();scrollTo(0,0)});addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+// ax3-panel-login
+let weak=false;
+function token(){return sessionStorage.getItem('ax3')||''}
+function secretInput(label,auto){const i=el('input',{type:'password',className:'ltr',autocomplete:auto,required:true});return[el('label',{},label,i),i]}
+function login(note=''){
+  if(document.querySelector('.login'))return;
+  const [lab,pw]=secretInput('رمز پنل','current-password'),msg=el('p',{role:'alert',className:'mute',style:'margin:0'},token()?note:'');
+  const btn=el('button',{className:'pri'},'ورود');
+  const box=el('dialog',{className:'login','aria-label':'ورود به پنل',oncancel:e=>e.preventDefault()},el('form',{async onsubmit(e){e.preventDefault();btn.disabled=true;
+    try{const r=await api('/api/login',{password:pw.value});sessionStorage.setItem('ax3',r.token);weak=r.default;box.remove();if(!S)await start();else draw()}catch(x){msg.className='bad';msg.textContent=x.message;pw.select()}btn.disabled=false}},
+    el('img',{src:'/icon.svg',alt:''}),el('h1',{},'پنل روتر خانه'),lab,btn,msg));
+  document.body.append(box);box.showModal();pw.focus()}
+function account(){
+  const [a,old]=secretInput('رمز فعلی','current-password'),[b,nw]=secretInput('رمز جدید (دست‌کم ۸ نویسه)','new-password'),[c,again]=secretInput('تکرار رمز جدید','new-password'),msg=el('p',{role:'status',style:'margin:10px 0 0'});
+  return[el('h1',{},'رمز پنل'),el('p',{className:'mute'},'این رمز جلوی بازکردن پنل را می‌گیرد. اگر فراموشش کردید، فایل auth.json را از پوشهٔ تنظیمات پنل پاک کنید تا به 123 برگردد.'),
+    el('form',{className:'card',async onsubmit(e){e.preventDefault();if(nw.value!==again.value){msg.className='bad';msg.textContent='تکرار رمز یکی نیست';return}
+      try{const r=await api('/api/password',{old:old.value,new:nw.value});sessionStorage.setItem('ax3',r.token);weak=false;draw();say('رمز پنل عوض شد','ok')}catch(x){msg.className='bad';msg.textContent=x.message}}},
+      el('div',{className:'grid'},a,b,c),el('button',{className:'pri',style:'margin-top:16px'},'تغییر رمز'),msg),
+    el('button',{type:'button',async onclick(){if(dirty&&!confirm('تغییرات ذخیره‌نشده از بین می‌رود. خارج می‌شوید؟'))return;await api('/api/logout',{});sessionStorage.removeItem('ax3');dirty=false;location.reload()}},'خروج از پنل')]}
+async function start(){[SC,S]=await Promise.all([api('/api/schema'),api('/api/config')]);weak=(await api('/api/session')).default;draw()}
+token()?start().catch(e=>say(e.message,'bad')):login();
+</script>
+</body></html>

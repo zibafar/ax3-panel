@@ -1,0 +1,10 @@
+[package]
+name = "ax3-panel"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+argon2 = { version = "0.5", features = ["std"] }
+ipnet = "2"
+serde_json = "1"
+tiny_http = "0.12"

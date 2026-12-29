@@ -1,0 +1,52 @@
+{
+  "rev": 0,
+  "router": {"id": "router", "port": 22, "timezone": "Asia/Tehran"},
+  "wans": [
+    {"id": "wan1", "name": "فیبر", "port": "ether1", "role": "main"},
+    {"id": "wan2", "name": "مودم دوم", "port": "ether2", "role": "backup"}
+  ],
+  "failover": {"id": "failover", "targets": ["1.1.1.1", "8.8.8.8", "9.9.9.9"], "interval": 10, "fails": 3, "recover": 120},
+  "networks": [
+    {"id": "home", "name": "مورد اعتماد", "route": "direct", "internet": true, "peers": true, "manage": true, "access": ["srv", "tv"], "subnet": "10.77.30.0/24", "vlan": 30, "mode": "open", "vpns": ["company", "openvpn1", "xray"]},
+    {"id": "guest", "name": "مهمان", "route": "direct", "internet": true, "peers": false, "manage": false, "subnet": "10.77.50.0/24", "vlan": 50, "mode": "open"},
+    {"id": "tv", "name": "تلویزیون", "route": "xray", "internet": true, "peers": false, "manage": false, "subnet": "10.77.20.0/24", "vlan": 20, "mode": "open", "vpns": ["openvpn1", "xray"]},
+    {"id": "kid", "name": "فرزند", "route": "direct", "internet": true, "peers": false, "manage": false, "subnet": "10.77.60.0/24", "vlan": 60, "mode": "open"},
+    {"id": "iot", "name": "دوربین و IoT", "route": "direct", "internet": true, "peers": false, "manage": false, "subnet": "10.77.40.0/24", "vlan": 40, "mode": "open"},
+    {"id": "srv", "name": "سرور", "route": "direct", "internet": true, "peers": true, "manage": false, "subnet": "10.77.10.0/24", "vlan": 10, "mode": "open", "vpns": ["company", "openvpn1", "xray"]}
+  ],
+  "lists": [
+    {"id": "social", "name": "شبکه‌های اجتماعی", "domains": ["instagram.com", "cdninstagram.com", "facebook.com", "fbcdn.net", "tiktok.com", "tiktokcdn.com", "tiktokv.com", "x.com", "twitter.com", "twimg.com", "snapchat.com"]},
+    {"id": "video", "name": "ویدیو", "domains": ["youtube.com", "youtu.be", "googlevideo.com", "ytimg.com", "netflix.com", "nflxvideo.net", "twitch.tv"]},
+    {"id": "games", "name": "بازی آنلاین", "domains": ["roblox.com", "rbxcdn.com", "epicgames.com", "fortnite.com", "steampowered.com", "steamcommunity.com", "supercell.com"]},
+    {"id": "school", "name": "مدرسه و آموزش", "domains": ["shad.ir", "medu.ir", "iranlms.ir"]}
+  ],
+  "wifi": [
+    {"id": "w5", "name": "Home-5G", "band": "5", "network": "guest", "enabled": true},
+    {"id": "w24", "name": "Home-2.4G", "band": "2.4", "network": "guest", "enabled": true}
+  ],
+  "vpns": [
+    {"id": "company", "name": "Company", "type": "l2tp"},
+    {"id": "openvpn1", "name": "OpenVPN", "type": "openvpn"},
+    {"id": "xray", "name": "Xray", "type": "xray"}
+  ],
+  "routing": {
+    "id": "routing",
+    "domains": ["ir", "filimo.com", "localhost", "test"],
+    "ips": ["geoip:private", "127.0.0.1", "203.0.113.5"]
+  },
+  "wireguard": {"id": "wireguard", "enabled": false, "host": "ubuntu", "port": 51820, "subnet": "10.50.0.1/24"},
+  "wgpeers": [],
+  "dns": {"id": "dns", "direct": ["8.8.8.8", "1.1.1.1"], "vpn": ["1.1.1.1", "8.8.8.8"]},
+  "devices": [
+    {"id": "ubuntu", "kind": "server", "name": "Ubuntu", "network": "srv", "ip": "10.77.10.10", "notify": true},
+    {"id": "lgtv", "kind": "tv", "name": "تلویزیون LG", "network": "tv", "ip": "10.77.20.10"},
+    {"id": "camera", "kind": "camera", "name": "دوربین Imou", "network": "iot", "ip": "10.77.40.10", "notify": true}
+  ],
+  "forwards": [
+    {"id": "http", "name": "HTTP", "proto": "tcp", "port": 80, "device": "ubuntu", "to_port": 80, "enabled": true},
+    {"id": "https", "name": "HTTPS", "proto": "tcp", "port": 443, "device": "ubuntu", "to_port": 443, "enabled": true},
+    {"id": "wg", "name": "WireGuard", "proto": "udp", "port": 51820, "device": "ubuntu", "to_port": 51820, "enabled": false}
+  ],
+  "telegram": {"id": "telegram", "via": "xray", "commands": ["status", "wan", "vpn_status"], "alerts": ["device", "new_device", "wan", "vpn"], "confirm": true},
+  "notes": {"id": "notes"}
+}

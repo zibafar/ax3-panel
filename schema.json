@@ -1,0 +1,135 @@
+[
+  {"id": "router", "title": "روتر", "kind": "one", "help": "برای اتصال SSH به ax³. بهتر است برای این کار یک کاربر جدا روی روتر بسازید.", "fields": [
+    {"k": "host", "label": "آدرس روتر", "type": "host", "hint": "192.168.88.1", "required": true},
+    {"k": "port", "label": "پورت SSH", "type": "int", "min": 1, "max": 65535, "required": true},
+    {"k": "username", "label": "نام کاربری", "type": "text", "required": true},
+    {"k": "auth", "label": "روش ورود", "type": "select", "options": [["key", "کلید SSH (امن‌تر)"], ["password", "رمز عبور"]], "required": true},
+    {"k": "key_path", "label": "مسیر کلید خصوصی", "type": "text", "hint": "~/.ssh/ax3", "when": {"auth": ["key"]}, "required": true, "ltr": true},
+    {"k": "password", "label": "رمز عبور", "type": "secret", "when": {"auth": ["password"]}, "required": true},
+    {"k": "timezone", "label": "منطقهٔ زمانی", "type": "text", "ltr": true}
+  ]},
+  {"id": "wans", "title": "اینترنت‌ها", "kind": "many", "item": "اینترنت", "help": "«IP ثابت اینترنت» همان آدرس عمومی است که شرکت اینترنت داده. اگر مودم Bridge است، نوع اتصال را «IP ثابت» بگذارید و همان آدرس و Gateway شرکت را بنویسید.", "fields": [
+    {"k": "name", "label": "نام", "type": "text"},
+    {"k": "port", "label": "پورت روتر", "type": "select", "options": [["ether1", "ether1"], ["ether2", "ether2"], ["ether3", "ether3"], ["ether4", "ether4"], ["ether5", "ether5"]], "required": true},
+    {"k": "role", "label": "نقش", "type": "select", "options": [["main", "اصلی"], ["backup", "پشتیبان"]], "required": true},
+    {"k": "public_ip", "label": "IP ثابت اینترنت (عمومی)", "type": "ip"},
+    {"k": "modem", "label": "مدل مودم", "type": "text"},
+    {"k": "modem_mode", "label": "حالت مودم", "type": "select", "options": [["router", "Router"], ["bridge", "Bridge"]], "required": true},
+    {"k": "type", "label": "نوع اتصال", "type": "select", "options": [["dhcp", "خودکار (DHCP)"], ["static", "IP ثابت / دستی"], ["pppoe", "PPPoE"]], "required": true},
+    {"k": "address", "label": "IP روتر در این شبکه", "type": "cidr", "hint": "192.168.100.2/24", "when": {"type": ["static"]}, "required": true},
+    {"k": "gateway", "label": "Gateway", "type": "ip", "hint": "192.168.100.1", "when": {"type": ["static"]}, "required": true},
+    {"k": "username", "label": "نام کاربری PPPoE", "type": "text", "ltr": true, "when": {"type": ["pppoe"]}, "required": true},
+    {"k": "password", "label": "رمز PPPoE", "type": "secret", "when": {"type": ["pppoe"]}, "required": true}
+  ]},
+  {"id": "failover", "title": "جابه‌جایی خودکار", "kind": "one", "help": "روتر این IPها را بررسی می‌کند. اگر از اینترنت اصلی جواب ندهند، به پشتیبان می‌رود.", "fields": [
+    {"k": "targets", "label": "IPهای بررسی", "type": "ips", "required": true},
+    {"k": "interval", "label": "فاصلهٔ بررسی (ثانیه)", "type": "int", "min": 1, "max": 3600, "required": true},
+    {"k": "fails", "label": "چند خطا یعنی قطع", "type": "int", "min": 1, "max": 100, "required": true},
+    {"k": "recover", "label": "صبر پیش از بازگشت (ثانیه)", "type": "int", "min": 0, "max": 86400, "required": true}
+  ]},
+  {"id": "networks", "title": "پالیسی‌ها", "kind": "many", "item": "پالیسی", "help": "هر پالیسی به ترتیب سه چیز را مشخص می‌کند: کدام سایت باز است، از چه مسیری می‌رود، و چه محدودیتی دارد. در «دستگاه‌ها» به هر دستگاه یکی را می‌دهید.", "fields": [
+    {"k": "name", "label": "نام", "type": "text"},
+    {"k": "internet", "label": "دسترسی به اینترنت", "type": "bool"},
+    {"k": "mode", "group": "۱. چه سایت‌هایی باز باشد", "label": "حالت", "type": "select", "wide": true, "options": [["open", "همه باز، جز بسته‌ها"], ["only", "همه بسته، جز مجازها"]], "required": true},
+    {"k": "block_lists", "group": "۱. چه سایت‌هایی باز باشد", "label": "گروه‌های بسته", "type": "refs", "ref": "lists"},
+    {"k": "allow_lists", "group": "۱. چه سایت‌هایی باز باشد", "label": "گروه‌های مجاز", "type": "refs", "ref": "lists"},
+    {"k": "block_domains", "group": "۱. چه سایت‌هایی باز باشد", "label": "سایت‌های بسته", "type": "domains"},
+    {"k": "allow_domains", "group": "۱. چه سایت‌هایی باز باشد", "label": "سایت‌های مجاز", "type": "domains"},
+    {"k": "route", "group": "۲. سایت‌های باز از چه مسیری بروند", "label": "مسیر عادی", "type": "ref", "ref": "vpns", "extra": ["direct", "block"], "required": true},
+    {"k": "vpns", "group": "۲. سایت‌های باز از چه مسیری بروند", "label": "فهرست سایت‌های این VPNها هم برایش اعمال شود", "type": "refs", "ref": "vpns"},
+    {"k": "from", "group": "۳. ساعت و سرعت", "label": "اینترنت از ساعت", "type": "time"},
+    {"k": "to", "group": "۳. ساعت و سرعت", "label": "تا ساعت", "type": "time"},
+    {"k": "limit", "group": "۳. ساعت و سرعت", "label": "سقف سرعت هر دستگاه (Mbps)", "type": "int", "min": 1, "max": 10000},
+    {"k": "access", "group": "۴. داخل خانه", "label": "دسترسی به دستگاه‌های پالیسی‌های دیگر", "type": "refs", "ref": "networks"},
+    {"k": "peers", "group": "۴. داخل خانه", "label": "دستگاه‌های این پالیسی همدیگر را ببینند", "type": "bool"},
+    {"k": "manage", "group": "۴. داخل خانه", "label": "اجازهٔ مدیریت روتر", "type": "bool"},
+    {"k": "subnet", "group": "فنی", "label": "محدودهٔ آدرس", "type": "cidr", "hint": "10.77.70.0/24", "required": true},
+    {"k": "vlan", "group": "فنی", "label": "شمارهٔ VLAN", "type": "int", "min": 2, "max": 4094, "required": true}
+  ]},
+  {"id": "lists", "title": "گروه سایت‌ها", "kind": "many", "item": "گروه", "help": "سایت‌های هم‌نوع را یک‌بار اینجا بنویسید و در هر پالیسی باز یا بسته کنید. نوشتن youtube.com زیردامنه‌هایش را هم شامل می‌شود.", "fields": [
+    {"k": "name", "label": "نام", "type": "text"},
+    {"k": "domains", "label": "سایت‌ها", "type": "domains", "required": true}
+  ]},
+  {"id": "wifi", "title": "وای‌فای", "kind": "many", "item": "وای‌فای", "help": "5 گیگاهرتز برای دستگاه‌های جدید و 2.4 برای تلویزیون و دستگاه‌های قدیمی. پالیسی هر دستگاه در هر دو یکی است، چون روتر آن را از روی MAC می‌شناسد.", "fields": [
+    {"k": "name", "label": "نام وای‌فای (SSID)", "type": "text"},
+    {"k": "password", "label": "رمز وای‌فای", "type": "secret", "min": 8, "max": 63, "required": true},
+    {"k": "band", "label": "باند", "type": "select", "options": [["both", "2.4 و 5 با هم"], ["2.4", "فقط 2.4 گیگاهرتز"], ["5", "فقط 5 گیگاهرتز"]], "required": true},
+    {"k": "network", "label": "پالیسی دستگاه‌های ناشناس", "type": "ref", "ref": "networks", "required": true},
+    {"k": "enabled", "label": "فعال", "type": "bool"}
+  ]},
+  {"id": "vpns", "title": "VPNها", "kind": "many", "item": "VPN", "help": "برای هر VPN بنویسید کدام سایت‌ها و IPها از آن رد شوند. این فهرست فقط برای پالیسی‌هایی اعمال می‌شود که آن VPN را انتخاب کرده باشند.", "fields": [
+    {"k": "name", "label": "نام", "type": "text"},
+    {"k": "type", "label": "نوع", "type": "select", "options": [["l2tp", "L2TP/IPsec"], ["openvpn", "OpenVPN"], ["wireguard", "WireGuard"], ["xray", "Xray / V2Ray"]], "required": true},
+    {"k": "server", "label": "آدرس سرور", "type": "host", "when": {"type": ["l2tp"]}, "required": true},
+    {"k": "ovpn", "label": "فایل ovpn", "type": "file", "line": "remote ", "when": {"type": ["openvpn"]}, "required": true},
+    {"k": "wg_input", "label": "روش واردکردن", "type": "select", "options": [["file", "فایل conf"], ["manual", "دستی"]], "when": {"type": ["wireguard"]}, "required": true},
+    {"k": "conf", "label": "فایل conf", "type": "file", "line": "[Interface]", "when": {"type": ["wireguard"], "wg_input": ["file"]}, "required": true},
+    {"k": "wg_endpoint", "label": "آدرس سرور", "type": "host", "when": {"type": ["wireguard"], "wg_input": ["manual"]}, "required": true},
+    {"k": "wg_port", "label": "پورت سرور", "type": "int", "min": 1, "max": 65535, "hint": "51820", "when": {"type": ["wireguard"], "wg_input": ["manual"]}, "required": true},
+    {"k": "wg_address", "label": "IP شما در تونل", "type": "cidr", "hint": "10.8.0.2/32", "when": {"type": ["wireguard"], "wg_input": ["manual"]}, "required": true},
+    {"k": "wg_private", "label": "کلید خصوصی شما", "type": "secret", "wgkey": true, "when": {"type": ["wireguard"], "wg_input": ["manual"]}, "required": true},
+    {"k": "wg_public", "label": "کلید عمومی سرور", "type": "wgkey", "when": {"type": ["wireguard"], "wg_input": ["manual"]}, "required": true},
+    {"k": "wg_psk", "label": "کلید مشترک (Preshared)", "type": "secret", "wgkey": true, "when": {"type": ["wireguard"], "wg_input": ["manual"]}},
+    {"k": "link", "label": "لینک سرور یا اشتراک", "type": "secret", "when": {"type": ["xray"]}, "required": true},
+    {"k": "username", "label": "نام کاربری", "type": "text", "ltr": true, "when": {"type": ["l2tp"]}, "required": true},
+    {"k": "username", "label": "نام کاربری", "type": "text", "ltr": true, "when": {"type": ["openvpn"]}},
+    {"k": "password", "label": "رمز عبور", "type": "secret", "when": {"type": ["l2tp"]}, "required": true},
+    {"k": "password", "label": "رمز عبور", "type": "secret", "when": {"type": ["openvpn"]}},
+    {"k": "psk", "label": "کلید مشترک IPsec (PSK)", "type": "secret", "when": {"type": ["l2tp"]}, "required": true},
+    {"k": "keypass", "label": "رمز کلید خصوصی", "type": "secret", "when": {"type": ["openvpn"]}},
+    {"k": "domains", "label": "سایت‌های پشت این VPN", "type": "domains"},
+    {"k": "ips", "label": "IPهای پشت این VPN", "type": "ips"}
+  ]},
+  {"id": "routing", "title": "مستقیم‌ها", "kind": "one", "help": "این سایت‌ها و IPها از هیچ VPNی رد نمی‌شوند. نوشتن ir یعنی همهٔ سایت‌های ‎.ir", "fields": [
+    {"k": "domains", "label": "سایت‌های مستقیم", "type": "domains"},
+    {"k": "ips", "label": "IPهای مستقیم", "type": "ips"}
+  ]},
+  {"id": "wireguard", "title": "وایرگارد خانه", "kind": "one", "help": "برای وصل‌شدن از بیرون به شبکهٔ خانه. اگر روی Ubuntu اجرا می‌شود، WireGuard را در «پورت‌های باز» هم فعال کنید.", "fields": [
+    {"k": "enabled", "label": "فعال", "type": "bool"},
+    {"k": "host", "label": "روی کدام دستگاه اجرا شود", "type": "select", "options": [["router", "روتر ax³"], ["ubuntu", "Ubuntu (وضعیت فعلی)"]], "required": true},
+    {"k": "endpoint", "label": "IP ثابت یا دامنهٔ خانه", "type": "host", "required": true},
+    {"k": "port", "label": "پورت (UDP)", "type": "int", "min": 1, "max": 65535, "required": true},
+    {"k": "subnet", "label": "IP سرور در تونل", "type": "cidr", "hint": "10.50.0.1/24", "required": true},
+    {"k": "private", "label": "کلید خصوصی سرور (اختیاری)", "type": "secret", "wgkey": true}
+  ]},
+  {"id": "wgpeers", "title": "کاربران وایرگارد", "kind": "many", "item": "کاربر", "help": "هر گوشی یا لپ‌تاپی که از بیرون وصل می‌شود یک مورد. کلید عمومی را از برنامهٔ WireGuard همان دستگاه بردارید.", "fields": [
+    {"k": "name", "label": "نام", "type": "text"},
+    {"k": "ip", "label": "IP در تونل", "type": "ip", "hint": "10.50.0.3", "required": true},
+    {"k": "public", "label": "کلید عمومی دستگاه", "type": "wgkey", "required": true},
+    {"k": "psk", "label": "کلید مشترک (Preshared)", "type": "secret", "wgkey": true},
+    {"k": "access", "label": "دسترسی به دستگاه‌های این پالیسی‌ها", "type": "refs", "ref": "networks"},
+    {"k": "enabled", "label": "فعال", "type": "bool"}
+  ]},
+  {"id": "dns", "title": "DNS", "kind": "one", "help": "سایت‌های مستقیم از DNS اول و بقیه از DNS دوم، از داخل VPN، پرسیده می‌شوند.", "fields": [
+    {"k": "direct", "label": "DNS مستقیم", "type": "ips", "required": true},
+    {"k": "vpn", "label": "DNS پشت VPN", "type": "ips", "required": true}
+  ]},
+  {"id": "devices", "title": "دستگاه‌ها", "kind": "many", "item": "دستگاه", "help": "دستگاه به هر کدام از دو وای‌فای وصل شود، پالیسی‌اش همین است که اینجا انتخاب می‌کنید. هر دستگاهی که اینجا نیست، پالیسی ناشناس‌ها (مهمان) را می‌گیرد.", "fields": [
+    {"k": "name", "label": "نام", "type": "text"},
+    {"k": "network", "label": "پالیسی", "type": "ref", "ref": "networks", "required": true},
+    {"k": "kind", "label": "نوع دستگاه", "type": "select", "options": [["phone", "گوشی"], ["laptop", "لپ‌تاپ / کامپیوتر"], ["tv", "تلویزیون"], ["camera", "دوربین"], ["server", "سرور"], ["console", "کنسول بازی"], ["other", "دیگر"]]},
+    {"k": "mac", "label": "MAC", "type": "mac", "hint": "AA:BB:CC:DD:EE:FF", "required": true},
+    {"k": "ip", "label": "IP ثابت (اختیاری)", "type": "ip"},
+    {"k": "notify", "label": "خبر قطع و وصل در تلگرام", "type": "bool"}
+  ]},
+  {"id": "forwards", "title": "پورت‌های باز", "kind": "many", "item": "پورت", "help": "فقط سرویس‌هایی که باید از اینترنت دیده شوند. دیتابیس، SSH و پنل‌ها را اینجا اضافه نکنید.", "fields": [
+    {"k": "name", "label": "نام", "type": "text"},
+    {"k": "proto", "label": "پروتکل", "type": "select", "options": [["tcp", "TCP"], ["udp", "UDP"]], "required": true},
+    {"k": "port", "label": "پورت بیرونی", "type": "int", "min": 1, "max": 65535, "required": true},
+    {"k": "device", "label": "دستگاه مقصد", "type": "ref", "ref": "devices", "required": true},
+    {"k": "to_port", "label": "پورت مقصد", "type": "int", "min": 1, "max": 65535, "required": true},
+    {"k": "enabled", "label": "فعال", "type": "bool"}
+  ]},
+  {"id": "telegram", "title": "ربات تلگرام", "kind": "one", "help": "توکن را از BotFather بگیرید. فقط شناسه‌های عددی این فهرست اجازهٔ فرمان دارند.", "fields": [
+    {"k": "token", "label": "توکن ربات", "type": "secret", "required": true},
+    {"k": "users", "label": "شناسه‌های مجاز", "type": "ids", "required": true},
+    {"k": "chat", "label": "شناسهٔ گفتگو برای خبرها", "type": "id", "required": true},
+    {"k": "via", "label": "مسیر اتصال به تلگرام", "type": "ref", "ref": "vpns", "extra": ["direct"], "required": true},
+    {"k": "commands", "label": "فرمان‌های مجاز", "type": "checks", "options": [["status", "وضعیت شبکه"], ["wan", "وضعیت اینترنت‌ها"], ["speedtest", "تست سرعت"], ["vpn_status", "وضعیت VPNها"], ["vpn_switch", "تعویض VPN"], ["device_route", "تغییر پالیسی دستگاه"], ["device_block", "قطع و وصل دستگاه"], ["device_limit", "محدودیت زمانی دستگاه"]]},
+    {"k": "alerts", "label": "خبرها", "type": "checks", "options": [["device", "قطع و وصل دستگاه، با مدت و مصرف"], ["new_device", "وصل‌شدن دستگاه ناشناس"], ["wan", "قطع و وصل اینترنت"], ["vpn", "قطع و وصل VPN"], ["login", "ورود ناموفق به روتر"]]},
+    {"k": "confirm", "label": "تأیید دوباره برای فرمان‌های حساس", "type": "bool"}
+  ]},
+  {"id": "notes", "title": "یادداشت", "kind": "one", "help": "هر چیز دیگری که هنگام کانفیگ باید بدانم. رمز را اینجا ننویسید؛ این متن پنهان نمی‌شود.", "fields": [
+    {"k": "text", "label": "توضیحات", "type": "longtext"}
+  ]}
+]
